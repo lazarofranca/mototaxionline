@@ -579,7 +579,7 @@ $("bnp").addEventListener("click",function(){
 });
 
 /* ---------- PASSAGEIRO ---------- */
-function minha(){return corridas.filter(function(c){return c.pid===pid&&!dism[c.id]}).sort(function(a,b){return b.criada-a.criada})[0]}
+function minha(){return corridas.filter(function(c){return c.pid===pid&&!dism[c.id]&&!(c.status==="concluida"&&c.nota>0&&(c.pago||c.forma!=="pix"||c.recebido))}).sort(function(a,b){return b.criada-a.criada})[0]}
 function renderPass(){
   fillSel($("pp"),"pp",pontos.map(function(p){return [p.id,p.nome]}),"pp");
   var p=get($("pp").value),h="",c=minha();
@@ -609,7 +609,7 @@ function renderPass(){
       +(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+' ('+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto) aplicado.</div>':'')
       +(c.sos?'<div class="sosban">SOS enviado. Se estiver em perigo, ligue <a href="tel:190">190</a>.</div>':'')
       +(c.status==="aceita"&&(c.lat!=null||c.mlat!=null)?mapaPH("p",130):'')+(c.status==="aceita"?chatBox("p",c):'')+(c.status==="aceita"?'<button class="no sosb" data-a="sos" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>':'')
-      +(ativa?'<select id="cm" aria-label="Motivo do cancelamento" style="margin-top:8px">'+["Mudei de ideia","Demorou muito","Moto não chegou","Outro motivo"].map(function(m){return '<option'+(cmV===m?' selected':'')+'>'+m+'</option>'}).join("")+'</select><button class="no" data-a="cx" data-c="'+esc(c.id)+'">Cancelar</button>':'<button data-a="nova" data-c="'+esc(c.id)+'">Fechar</button>')+'</div></div>';
+      +(ativa?'<select id="cm" aria-label="Motivo do cancelamento" style="margin-top:8px">'+["Mudei de ideia","Demorou muito","Moto não chegou","Outro motivo"].map(function(m){return '<option'+(cmV===m?' selected':'')+'>'+m+'</option>'}).join("")+'</select><button class="no" data-a="cx" data-c="'+esc(c.id)+'">Cancelar</button>':(c.status==="concluida"&&!(c.nota>0)?'':'<button data-a="nova" data-c="'+esc(c.id)+'">Fechar</button>'))+'</div></div>';
   }
   if(!(document.activeElement&&(document.activeElement.id==="rc"||document.activeElement.id==="cm")))keepFocus($("pr"),function(){$("pr").innerHTML=r});
   if(c&&c.status==="aceita"&&(c.lat!=null||c.mlat!=null))mapaUp($("pr"),"p",c.lat!=null?{lat:c.lat,lng:c.lng}:null,c.mlat!=null?{lat:c.mlat,lng:c.mlng}:null);
@@ -789,8 +789,8 @@ function renderMoto(){
   pend.forEach(function(c){
     if(c===pend[0])ovOn(c,pend.length)
   });
-  var conc=mine.filter(function(c){return c.status==="concluida"&&c.valor>0}).sort(function(a,b){return (b.fim||b.atualizada||b.criada)-(a.fim||a.atualizada||a.criada)}).slice(0,15);
-  if(conc.length){r+='<div class="card"><h3>Últimas corridas</h3><ol>';conc.forEach(function(c){r+='<li><span class="nm">'+esc(c.nome)+'<i>'+esc(fdt(c.fim||c.atualizada||c.criada))+' · '+esc(c.origem)+' → '+esc(c.destino)+(c.nota>0?' · nota '+c.nota+'/5':'')+'</i></span><b>'+brl(c.valor)+'</b>'+(c.notaP>0?'<span class="tag">Passageiro ★'+c.notaP+'</span>':'<span class="qm">'+[1,2,3,4,5].map(function(i){return '<button class="sm" data-a="np" data-n="'+i+'" data-c="'+esc(c.id)+'" title="Avaliar passageiro">'+i+'★</button>'}).join("")+'</span>')+(c.pago?'<span class="tag">PAGO · '+(c.recebido==="dinheiro"?"dinheiro":"PIX")+'</span>':'<button class="sm ok" data-a="pago" data-f="pix" data-c="'+esc(c.id)+'">Recebi PIX</button><button class="sm ok" data-a="pago" data-f="dinheiro" data-c="'+esc(c.id)+'">Recebi dinheiro</button>')+'</li>'});r+='</ol></div>'}
+  var conc=mine.filter(function(c){return c.status==="concluida"&&c.valor>0}).sort(function(a,b){return (b.fim||b.atualizada||b.criada)-(a.fim||a.atualizada||a.criada)}).slice(0,1);
+  if(conc.length){r+='<div class="card"><h3>Última corrida</h3><ol>';conc.forEach(function(c){r+='<li><span class="nm">'+esc(c.nome)+'<i>'+esc(fdt(c.fim||c.atualizada||c.criada))+' · '+esc(c.origem)+' → '+esc(c.destino)+(c.nota>0?' · nota '+c.nota+'/5':'')+'</i></span><b>'+brl(c.valor)+'</b>'+(c.notaP>0?'<span class="tag">Passageiro ★'+c.notaP+'</span>':'<span class="qm">'+[1,2,3,4,5].map(function(i){return '<button class="sm" data-a="np" data-n="'+i+'" data-c="'+esc(c.id)+'" title="Avaliar passageiro">'+i+'★</button>'}).join("")+'</span>')+(c.pago?'<span class="tag">PAGO · '+(c.recebido==="dinheiro"?"dinheiro":"PIX")+'</span>':'<button class="sm ok" data-a="pago" data-f="pix" data-c="'+esc(c.id)+'">Recebi PIX</button><button class="sm ok" data-a="pago" data-f="dinheiro" data-c="'+esc(c.id)+'">Recebi dinheiro</button>')+'</li>'});r+='</ol></div>'}
   if(!pend.length&&!at.length)r+='<p class="sub" style="text-align:center">Nenhuma corrida no momento.</p>';
   if(!(document.activeElement&&document.activeElement.tagName==="INPUT"&&!document.activeElement.classList.contains("ci")&&$("mr").contains(document.activeElement)))keepFocus($("mr"),function(){$("mr").innerHTML=r});
   at.forEach(function(c){if(c.lat!=null)mapaUp($("mr"),"m"+c.id,{lat:c.lat,lng:c.lng},myPos||(c.mlat!=null?{lat:c.mlat,lng:c.mlng}:null))});
