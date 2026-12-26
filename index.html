@@ -579,7 +579,7 @@ $("bnp").addEventListener("click",function(){
 });
 
 /* ---------- PASSAGEIRO ---------- */
-function minha(){return corridas.filter(function(c){return c.pid===pid&&!dism[c.id]&&!(c.status==="concluida"&&c.nota>0&&(c.pago||c.forma!=="pix"||c.recebido))}).sort(function(a,b){return b.criada-a.criada})[0]}
+function minha(){var c=corridas.filter(function(c){return c.pid===pid}).sort(function(a,b){return b.criada-a.criada})[0];if(!c||dism[c.id]||(c.status==="concluida"&&c.nota>0&&(c.pago||c.forma!=="pix"||c.recebido)))return undefined;return c}
 function renderPass(){
   fillSel($("pp"),"pp",pontos.map(function(p){return [p.id,p.nome]}),"pp");
   var p=get($("pp").value),h="",c=minha();
