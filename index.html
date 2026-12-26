@@ -229,8 +229,18 @@ body:not(.adm) .tab[data-v="painel"]{display:none}
 .ride.pend{border-color:var(--wa);background:var(--wabg)}
 .steps span.on{color:var(--brand);border-top-color:var(--brand)}
 :root[data-theme="dark"] .steps span.on{color:#93c5fd;border-top-color:#60a5fa}
+.mapph{border-radius:12px;overflow:hidden;margin-top:10px;position:relative;z-index:0;isolation:isolate;border:1px solid var(--glb)}
+.emj{font-size:24px;line-height:28px;text-align:center;background:none;border:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+button{font-size:13px}
+button.pri,button.ok,button.no{padding:9px 12px}
+button.sosb{padding:6px 10px!important;font-size:12px!important;white-space:nowrap}
+#pr .card button.no,#pr .card button[data-a="nova"]{padding:7px 12px;font-size:13px}
+#pr #cm{padding:7px 10px;font-size:13px}
+input,select{padding:8px 10px;font-size:14px}
+.card{padding:12px 14px}
 label[for="mp"],#mp,label[for="mm"],#mm{display:none!important}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d4ed8">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -546,10 +556,11 @@ function renderPass(){
     r='<div class="ride'+(c.status==="pendente"?' pend':'')+'"><b>'+t[0]+' '+esc(t[1])+'</b><div class="sub">'+esc(c.origem)+' → '+esc(c.destino)+(c.moto?' · '+esc(c.moto):'')+(c.forma?' · Pagamento: '+(c.forma==="dinheiro"?"dinheiro":"PIX"):'')+'</div>'+(c.status==="aceita"||c.status==="concluida"?stepsHtml(c):'')+(c.status==="aceita"?waLink(c.motoTel,"Olá "+c.motoNome+", sou "+c.nome+". Chamei você pelo Mototáxi de Xinguara. Estou em: "+c.origem+(c.lat!=null&&c.lng!=null?" - https://www.google.com/maps?q="+c.lat+","+c.lng:"")):'')+pagto(c)+rateHtml(c)+(ativa&&c.lat!=null?'<div class="sub" style="margin-top:6px">Sua localização está sendo compartilhada ao vivo com o mototaxista até a corrida terminar.</div>':'')+'<div class="row">'
       +(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+' ('+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto) aplicado.</div>':'')
       +(c.sos?'<div class="sosban">SOS enviado. Se estiver em perigo, ligue <a href="tel:190">190</a>.</div>':'')
-      +(c.status==="aceita"?'<button class="no sosb" data-a="sos" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"SOS · pedir ajuda")+'</button>':'')
+      +(c.status==="aceita"&&(c.lat!=null||c.mlat!=null)?mapaPH("p",190):'')+(c.status==="aceita"?'<button class="no sosb" data-a="sos" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>':'')
       +(ativa?'<select id="cm" aria-label="Motivo do cancelamento" style="margin-top:8px">'+["Mudei de ideia","Demorou muito","Moto não chegou","Outro motivo"].map(function(m){return '<option'+(cmV===m?' selected':'')+'>'+m+'</option>'}).join("")+'</select><button class="no" data-a="cx" data-c="'+esc(c.id)+'">Cancelar</button>':'<button data-a="nova" data-c="'+esc(c.id)+'">Fechar</button>')+'</div></div>';
   }
   if(!(document.activeElement&&(document.activeElement.id==="rc"||document.activeElement.id==="cm")))$("pr").innerHTML=r;
+  if(c&&c.status==="aceita"&&(c.lat!=null||c.mlat!=null))mapaUp($("pr"),"p",c.lat!=null?{lat:c.lat,lng:c.lng}:null,c.mlat!=null?{lat:c.mlat,lng:c.mlng}:null);
   renderHist();
   notif(c);wizSync(c,p);
 }
@@ -637,11 +648,46 @@ function distTxt(c){
   if(c.locAt){var mi=Math.max(0,Math.round((Date.now()-c.locAt)/60000));s+=(s?" · ":"")+"localização "+(mi<1?"atualizada agora":"de "+mi+" min atrás")}
   return s?'<p class="sub" style="margin:4px 0 0">'+s+'</p>':""
 }
+var lastMW={t:0,lat:0,lng:0};
+function pubMoto(p,n){
+  if(n-lastMW.t<15000||(lastMW.t&&dist(lastMW.lat,lastMW.lng,p.lat,p.lng)<20))return;
+  var pi=$("mp").value,k=$("mm").value;
+  var l=corridas.filter(function(c){return c.status==="aceita"&&c.ponto===pi&&c.mid===k});
+  if(!l.length)return;
+  lastMW={t:n,lat:p.lat,lng:p.lng};
+  l.forEach(function(c){upCorrida(c.id,{mlat:+p.lat.toFixed(6),mlng:+p.lng.toFixed(6),mAt:n}).catch(function(){})})
+}
+var maps={};
+function mapaPH(key,h){return '<div class="mapph" data-k="'+key+'" style="height:'+h+'px"></div>'}
+function mapaUp(root,key,pa,pm){
+  try{
+    if(typeof L==="undefined"||!root||(!pa&&!pm))return;
+    var ph=root.querySelector('.mapph[data-k="'+key+'"]');if(!ph)return;
+    var m=maps[key];
+    if(!m){
+      var el=document.createElement("div");el.style.cssText="height:100%;width:100%";
+      var mp=L.map(el,{zoomControl:true,attributionControl:true}).setView([(pa||pm).lat,(pa||pm).lng],15);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(mp);
+      mp.on("dragstart zoomstart",function(){if(m)m.user=true});
+      m=maps[key]={el:el,map:mp,a:null,b:null,user:false,fit:""};
+    }
+    if(m.el.parentNode!==ph)ph.appendChild(m.el);
+    m.map.invalidateSize();
+    function ic(e){return L.divIcon({className:"emj",html:e,iconSize:[28,28],iconAnchor:[14,14]})}
+    function mk(cur,pos,e,tt){if(!pos){if(cur){m.map.removeLayer(cur)}return null}if(cur){cur.setLatLng([pos.lat,pos.lng]);return cur}return L.marker([pos.lat,pos.lng],{icon:ic(e),title:tt}).addTo(m.map)}
+    m.a=mk(m.a,pa,"🙋","Passageiro");m.b=mk(m.b,pm,"🏍️","Mototaxista");
+    if(!m.user){
+      if(pa&&pm){var f=[pa.lat.toFixed(4),pa.lng.toFixed(4),pm.lat.toFixed(4),pm.lng.toFixed(4)].join();if(f!==m.fit){m.fit=f;m.map.fitBounds([[pa.lat,pa.lng],[pm.lat,pm.lng]],{padding:[30,30],maxZoom:17})}}
+      else{var q=pa||pm;m.map.setView([q.lat,q.lng],m.map.getZoom()||15)}
+    }
+  }catch(e){}
+}
 function trackMoto(on){
   if(!on){if(mWatch!==null){navigator.geolocation.clearWatch(mWatch);mWatch=null}return}
   if(mWatch!==null||!navigator.geolocation)return;
   mWatch=navigator.geolocation.watchPosition(function(r){
     var p={lat:r.coords.latitude,lng:r.coords.longitude},n=Date.now();
+    pubMoto(p,n);
     if(myPos&&(n-lastMR<10000||dist(myPos.lat,myPos.lng,p.lat,p.lng)<30))return;
     myPos=p;lastMR=n;if(view==="mototaxista")renderMoto()
   },function(){},{enableHighAccuracy:true,maximumAge:10000})
@@ -679,12 +725,12 @@ function renderMoto(){
   var ae=document.activeElement;if(!(ae&&(ae.id==="mpix"||ae.id==="mwa"||ae.id==="mft")))$("ms").innerHTML=h;
   var mine=corridas.filter(function(c){return p&&c.ponto===p.id&&c.mid===k}).sort(function(a,b){return a.criada-b.criada});
   var pend=mine.filter(function(c){return c.status==="pendente"}),at=mine.filter(function(c){return c.status==="aceita"});
-  trackMoto(pend.concat(at).some(function(c){return c.lat!=null}));
+  trackMoto(at.length>0||pend.concat(at).some(function(c){return c.lat!=null}));
   if(!pend.length)ovOff();
   var gm=ganhos(per)[(p?p.id:"")+"|"+k],r=p&&x?'<div class="card"><div class="top"><h3>Meus ganhos</h3>'+perBtns()+'</div><div class="val">'+brl(gm?gm.v:0)+'</div><div class="sub">'+(gm?gm.n:0)+' corrida(s) '+perTxt()+' · recebido '+brl(gm?gm.pg:0)+' · a receber '+brl(gm?gm.v-gm.pg:0)+'</div><div class="sub">Recebido em PIX '+brl(gm?gm.px:0)+' · em dinheiro '+brl(gm?gm.dn:0)+'</div></div>':"";
   at.forEach(function(c){
     var ei=etapaIdx(c),prox=["Estou a caminho","Cheguei ao passageiro","Iniciar corrida"][ei];
-    r+='<div class="card"><h3>Corrida em andamento</h3>'+stepsHtml(c)+info(c)+(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+': '+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto. Digite o valor cheio, o sistema desconta.</div>':'')+(c.sos?'<div class="sosban">SOS acionado'+(c.sosPor==="pass"?" pelo passageiro":"")+'. Ligue <a href="tel:190">190</a> se necessário.</div>':'')+'<button class="no sosb" data-a="sosm" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"SOS · pedir ajuda")+'</button>'+waLink(c.tel,"Olá "+c.nome+", aqui é "+c.motoNome+", seu mototaxista do Mototáxi de Xinguara.")+'<div class="ride">'+('<label for="vl-'+esc(c.id)+'" style="margin-top:0">Valor da corrida (R$)</label><input id="vl-'+esc(c.id)+'" inputmode="decimal" placeholder="Ex.: 8,00"><div class="row"><button class="pri" data-a="fim" data-c="'+esc(c.id)+'">Concluir corrida</button></div>')+'</div></div>'
+    r+='<div class="card"><h3>Corrida em andamento</h3>'+stepsHtml(c)+info(c)+(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+': '+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto. Digite o valor cheio, o sistema desconta.</div>':'')+(c.sos?'<div class="sosban">SOS acionado'+(c.sosPor==="pass"?" pelo passageiro":"")+'. Ligue <a href="tel:190">190</a> se necessário.</div>':'')+(c.lat!=null?mapaPH("m"+c.id,180):'')+'<button class="no sosb" data-a="sosm" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>'+waLink(c.tel,"Olá "+c.nome+", aqui é "+c.motoNome+", seu mototaxista do Mototáxi de Xinguara.")+'<div class="ride">'+('<label for="vl-'+esc(c.id)+'" style="margin-top:0">Valor da corrida (R$)</label><input id="vl-'+esc(c.id)+'" inputmode="decimal" placeholder="Ex.: 8,00"><div class="row"><button class="pri" data-a="fim" data-c="'+esc(c.id)+'">Concluir corrida</button></div>')+'</div></div>'
   });
   pend.forEach(function(c){
     if(c===pend[0])ovOn(c,pend.length)
@@ -693,6 +739,7 @@ function renderMoto(){
   if(conc.length){r+='<div class="card"><h3>Últimas corridas</h3><ol>';conc.forEach(function(c){r+='<li><span class="nm">'+esc(c.nome)+'<i>'+esc(fdt(c.fim||c.atualizada||c.criada))+' · '+esc(c.origem)+' → '+esc(c.destino)+(c.nota>0?' · nota '+c.nota+'/5':'')+'</i></span><b>'+brl(c.valor)+'</b>'+(c.pago?'<span class="tag">PAGO · '+(c.recebido==="dinheiro"?"dinheiro":"PIX")+'</span>':'<button class="sm ok" data-a="pago" data-f="pix" data-c="'+esc(c.id)+'">Recebi PIX</button><button class="sm ok" data-a="pago" data-f="dinheiro" data-c="'+esc(c.id)+'">Recebi dinheiro</button>')+'</li>'});r+='</ol></div>'}
   if(!pend.length&&!at.length)r+='<p class="sub" style="text-align:center">Nenhuma corrida no momento.</p>';
   if(!(document.activeElement&&document.activeElement.tagName==="INPUT"&&$("mr").contains(document.activeElement)))$("mr").innerHTML=r;
+  at.forEach(function(c){if(c.lat!=null)mapaUp($("mr"),"m"+c.id,{lat:c.lat,lng:c.lng},myPos||(c.mlat!=null?{lat:c.mlat,lng:c.mlng}:null))});
   if(pend.length>lastPend){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
   lastPend=pend.length;aviso(pend.length);
 }
