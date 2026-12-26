@@ -255,7 +255,9 @@ label{font-size:12px}
 .sub{font-size:12px}
 .steps span{font-size:10px}
 .stars button{font-size:19px;padding:5px 0}
-.ride .row{align-items:center;gap:6px;flex-wrap:nowrap}
+.ride .row{align-items:center;gap:6px;flex-wrap:wrap}
+.ride .row>.mapph,.ride .row>.qm,.ride .row>p,.ride .row>div,.ride .row>a{flex:0 0 100%;margin-top:0}
+.ride .row>.qm{margin-top:2px}
 .ride .row>button,.ride .row>select{height:34px!important;min-height:0!important;padding:0 12px!important;margin:0!important;line-height:1;font-size:13px!important;width:auto!important;align-self:center}
 .ride .row>button.sosb{flex:none;padding:0 10px!important}
 .ride .row>select{flex:1;min-width:0}
@@ -434,7 +436,7 @@ window.claude={use:function(n){return Promise.resolve(n==="db"?db:n==="user"?use
   <div class="card" id="s3" hidden>
     <h3>Pagamento</h3><div id="psum" class="rate" style="margin:6px 0 10px"></div>
     <label for="pcu">Cupom de desconto (opcional)</label><input id="pcu" placeholder="Ex.: BEMVINDO10" autocapitalize="characters" maxlength="20" autocomplete="off">
-    <label for="pq">Agendar para depois (opcional)</label><input id="pq" type="datetime-local">
+    <label for="pagd">Agendar para depois (opcional)</label><input id="pagd" type="datetime-local">
     <label for="pem">Contato de emergência para o SOS (WhatsApp com DDD, opcional)</label><input id="pem" type="tel" inputmode="numeric" placeholder="Ex.: 11999998888">
     <label>Forma de pagamento</label><div class="seg pf" id="pf"><button type="button" class="sm on" data-f="pix">PIX</button><button type="button" class="sm" data-f="dinheiro">Dinheiro</button></div>
     <button class="pri act" id="pc" disabled>Escolha uma moto</button><button class="act" data-a="pback" style="margin-top:8px">Voltar</button>
@@ -796,7 +798,7 @@ function msgBar(r,c){
 }
 function qmSend(b){var id=b.getAttribute("data-c"),r=b.getAttribute("data-r"),t=(r==="p"?MSGP:MSGM)[+b.getAttribute("data-i")];if(!t)return;var m={t:t,at:Date.now()};upCorrida(id,r==="p"?{msgP:m}:{msgM:m}).then(function(){toast("Mensagem enviada.")}).catch(err)}
 function passMedia(c){var s=0,n=0;corridas.forEach(function(x){if(x.pid===c.pid&&x.notaP>0){s+=x.notaP;n++}});return n?'<p class="sub" style="margin:4px 0 0">Passageiro: ★ '+(s/n).toFixed(1).replace(".",",")+' ('+n+')</p>':""}
-function agTs(){var v=($("pq")||{value:""}).value;if(!v)return 0;var t=new Date(v).getTime();if(!(t>Date.now()+600000)){toast("Escolha um horário de pelo menos 10 minutos à frente, ou deixe vazio para chamar agora.");return -1}if(t>Date.now()+7*864e5){toast("Agende no máximo para 7 dias.");return -1}return t}
+function agTs(){var v=($("pagd")||{value:""}).value;if(!v)return 0;var t=new Date(v).getTime();if(!(t>Date.now()+600000)){toast("Escolha um horário de pelo menos 10 minutos à frente, ou deixe vazio para chamar agora.");return -1}if(t>Date.now()+7*864e5){toast("Agende no máximo para 7 dias.");return -1}return t}
 function info(c){return (c.agendada?'<p style="margin:8px 0 0"><b>🕒 Agendada para '+esc(fdt(c.agendada))+'</b></p>':'')+passMedia(c)+'<p style="margin:8px 0 0"><b>'+esc(c.nome)+'</b>'+(c.tel?' · '+esc(c.tel):'')+'</p><p class="sub">De: '+esc(c.origem)+'<br>Para: '+esc(c.destino)+(c.forma?'<br>Pagamento: <b>'+(c.forma==="dinheiro"?"Dinheiro":"PIX")+'</b>':'')+'</p>'+(c.lat!=null&&c.lng!=null?'<p style="margin:6px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination='+Number(c.lat).toFixed(6)+','+Number(c.lng).toFixed(6)+'" target="_blank" rel="noopener"><b>Abrir rota até o passageiro</b></a></p>'+distTxt(c):'')}
 $("mp").addEventListener("change",function(){ls("mp",$("mp").value);sig.mm="";renderMoto()});
 $("mm").addEventListener("change",function(){ls("mm",$("mm").value);renderMoto()});
