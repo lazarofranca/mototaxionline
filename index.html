@@ -238,6 +238,23 @@ button.sosb{padding:6px 10px!important;font-size:12px!important;white-space:nowr
 #pr #cm{padding:7px 10px;font-size:13px}
 input,select{padding:8px 10px;font-size:14px}
 .card{padding:12px 14px}
+body{font-size:13px}
+h1{font-size:17px!important}
+.card h3{font-size:14px}
+header{padding:12px 14px 6px}
+.logo{width:34px;height:34px;border-radius:10px}
+.logo svg{width:20px;height:20px}
+.tab{font-size:11px;padding:6px 4px!important}
+.tab svg{width:15px!important;height:15px!important}
+button.pri,button.ok,button.no{padding:8px 11px}
+.ride .row button{padding:9px}
+.big button{padding:12px 10px;font-size:15px}
+.card{padding:10px 12px;margin-bottom:10px}
+input,select{padding:7px 10px;font-size:13px}
+label{font-size:12px}
+.sub{font-size:12px}
+.steps span{font-size:10px}
+.stars button{font-size:19px;padding:5px 0}
 label[for="mp"],#mp,label[for="mm"],#mm{display:none!important}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -556,7 +573,7 @@ function renderPass(){
     r='<div class="ride'+(c.status==="pendente"?' pend':'')+'"><b>'+t[0]+' '+esc(t[1])+'</b><div class="sub">'+esc(c.origem)+' → '+esc(c.destino)+(c.moto?' · '+esc(c.moto):'')+(c.forma?' · Pagamento: '+(c.forma==="dinheiro"?"dinheiro":"PIX"):'')+'</div>'+(c.status==="aceita"||c.status==="concluida"?stepsHtml(c):'')+(c.status==="aceita"?waLink(c.motoTel,"Olá "+c.motoNome+", sou "+c.nome+". Chamei você pelo Mototáxi de Xinguara. Estou em: "+c.origem+(c.lat!=null&&c.lng!=null?" - https://www.google.com/maps?q="+c.lat+","+c.lng:"")):'')+pagto(c)+rateHtml(c)+(ativa&&c.lat!=null?'<div class="sub" style="margin-top:6px">Sua localização está sendo compartilhada ao vivo com o mototaxista até a corrida terminar.</div>':'')+'<div class="row">'
       +(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+' ('+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto) aplicado.</div>':'')
       +(c.sos?'<div class="sosban">SOS enviado. Se estiver em perigo, ligue <a href="tel:190">190</a>.</div>':'')
-      +(c.status==="aceita"&&(c.lat!=null||c.mlat!=null)?mapaPH("p",190):'')+(c.status==="aceita"?'<button class="no sosb" data-a="sos" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>':'')
+      +(c.status==="aceita"&&(c.lat!=null||c.mlat!=null)?mapaPH("p",130):'')+(c.status==="aceita"?'<button class="no sosb" data-a="sos" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>':'')
       +(ativa?'<select id="cm" aria-label="Motivo do cancelamento" style="margin-top:8px">'+["Mudei de ideia","Demorou muito","Moto não chegou","Outro motivo"].map(function(m){return '<option'+(cmV===m?' selected':'')+'>'+m+'</option>'}).join("")+'</select><button class="no" data-a="cx" data-c="'+esc(c.id)+'">Cancelar</button>':'<button data-a="nova" data-c="'+esc(c.id)+'">Fechar</button>')+'</div></div>';
   }
   if(!(document.activeElement&&(document.activeElement.id==="rc"||document.activeElement.id==="cm")))$("pr").innerHTML=r;
@@ -730,7 +747,7 @@ function renderMoto(){
   var gm=ganhos(per)[(p?p.id:"")+"|"+k],r=p&&x?'<div class="card"><div class="top"><h3>Meus ganhos</h3>'+perBtns()+'</div><div class="val">'+brl(gm?gm.v:0)+'</div><div class="sub">'+(gm?gm.n:0)+' corrida(s) '+perTxt()+' · recebido '+brl(gm?gm.pg:0)+' · a receber '+brl(gm?gm.v-gm.pg:0)+'</div><div class="sub">Recebido em PIX '+brl(gm?gm.px:0)+' · em dinheiro '+brl(gm?gm.dn:0)+'</div></div>':"";
   at.forEach(function(c){
     var ei=etapaIdx(c),prox=["Estou a caminho","Cheguei ao passageiro","Iniciar corrida"][ei];
-    r+='<div class="card"><h3>Corrida em andamento</h3>'+stepsHtml(c)+info(c)+(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+': '+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto. Digite o valor cheio, o sistema desconta.</div>':'')+(c.sos?'<div class="sosban">SOS acionado'+(c.sosPor==="pass"?" pelo passageiro":"")+'. Ligue <a href="tel:190">190</a> se necessário.</div>':'')+(c.lat!=null?mapaPH("m"+c.id,180):'')+'<button class="no sosb" data-a="sosm" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>'+waLink(c.tel,"Olá "+c.nome+", aqui é "+c.motoNome+", seu mototaxista do Mototáxi de Xinguara.")+'<div class="ride">'+('<label for="vl-'+esc(c.id)+'" style="margin-top:0">Valor da corrida (R$)</label><input id="vl-'+esc(c.id)+'" inputmode="decimal" placeholder="Ex.: 8,00"><div class="row"><button class="pri" data-a="fim" data-c="'+esc(c.id)+'">Concluir corrida</button></div>')+'</div></div>'
+    r+='<div class="card"><h3>Corrida em andamento</h3>'+stepsHtml(c)+info(c)+(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+': '+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto. Digite o valor cheio, o sistema desconta.</div>':'')+(c.sos?'<div class="sosban">SOS acionado'+(c.sosPor==="pass"?" pelo passageiro":"")+'. Ligue <a href="tel:190">190</a> se necessário.</div>':'')+(c.lat!=null?mapaPH("m"+c.id,120):'')+'<button class="no sosb" data-a="sosm" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>'+waLink(c.tel,"Olá "+c.nome+", aqui é "+c.motoNome+", seu mototaxista do Mototáxi de Xinguara.")+'<div class="ride">'+('<label for="vl-'+esc(c.id)+'" style="margin-top:0">Valor da corrida (R$)</label><input id="vl-'+esc(c.id)+'" inputmode="decimal" placeholder="Ex.: 8,00"><div class="row"><button class="pri" data-a="fim" data-c="'+esc(c.id)+'">Concluir corrida</button></div>')+'</div></div>'
   });
   pend.forEach(function(c){
     if(c===pend[0])ovOn(c,pend.length)
