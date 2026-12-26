@@ -379,6 +379,7 @@ window.claude={use:function(n){return Promise.resolve(n==="db"?db:n==="user"?use
       <input id="bn" placeholder="Nome da marca" maxlength="40" style="max-width:200px">
       <input id="bc" type="color" value="#1d4ed8" aria-label="Cor principal" style="width:48px;min-width:0;flex:none;padding:2px;height:42px">
       <input id="bl" type="file" accept="image/*" aria-label="Logo" style="max-width:210px">
+      <input id="bv" inputmode="decimal" placeholder="Valor padrão da corrida (R$)" aria-label="Valor padrão da corrida" style="max-width:200px">
       <button id="bsv">Salvar marca</button>
       <input id="cc" placeholder="Cupom (ex.: BEMVINDO10)" maxlength="20" style="max-width:210px"><select id="ct" style="max-width:90px"><option value="pct">%</option><option value="val">R$</option></select><input id="cv" inputmode="decimal" placeholder="Desconto" style="max-width:100px"><button id="csv">Salvar cupom</button>
       <span id="cl" class="sub" style="flex-basis:100%"></span><input id="rpt" placeholder="Telefone do passageiro" inputmode="numeric" style="max-width:200px"><input id="rps" type="password" placeholder="Nova senha (mín. 6)" autocomplete="off" style="max-width:190px"><button id="rpb">Redefinir senha do passageiro</button>
@@ -753,7 +754,7 @@ function renderMoto(){
   var gm=ganhos(per)[(p?p.id:"")+"|"+k],r=p&&x?'<div class="card"><div class="top"><h3>Meus ganhos</h3>'+perBtns()+'</div><div class="val">'+brl(gm?gm.v:0)+'</div><div class="sub">'+(gm?gm.n:0)+' corrida(s) '+perTxt()+' · recebido '+brl(gm?gm.pg:0)+' · a receber '+brl(gm?gm.v-gm.pg:0)+'</div><div class="sub">Recebido em PIX '+brl(gm?gm.px:0)+' · em dinheiro '+brl(gm?gm.dn:0)+'</div></div>':"";
   at.forEach(function(c){
     var ei=etapaIdx(c),prox=["Estou a caminho","Cheguei ao passageiro","Iniciar corrida"][ei];
-    r+='<div class="card"><h3>Corrida em andamento</h3>'+stepsHtml(c)+info(c)+(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+': '+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto. Digite o valor cheio, o sistema desconta.</div>':'')+(c.sos?'<div class="sosban">SOS acionado'+(c.sosPor==="pass"?" pelo passageiro":"")+'. Ligue <a href="tel:190">190</a> se necessário.</div>':'')+(c.lat!=null?mapaPH("m"+c.id,120):'')+'<button class="no sosb" data-a="sosm" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>'+waLink(c.tel,"Olá "+c.nome+", aqui é "+c.motoNome+", seu mototaxista do Mototáxi de Xinguara.")+'<div class="ride">'+('<label for="vl-'+esc(c.id)+'" style="margin-top:0">Valor da corrida (R$)</label><input id="vl-'+esc(c.id)+'" inputmode="decimal" placeholder="Ex.: 8,00"><div class="row"><button class="pri" data-a="fim" data-c="'+esc(c.id)+'">Concluir corrida</button></div>')+'</div></div>'
+    r+='<div class="card"><h3>Corrida em andamento</h3>'+stepsHtml(c)+info(c)+(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+': '+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto. Digite o valor cheio, o sistema desconta.</div>':'')+(c.sos?'<div class="sosban">SOS acionado'+(c.sosPor==="pass"?" pelo passageiro":"")+'. Ligue <a href="tel:190">190</a> se necessário.</div>':'')+(c.lat!=null?mapaPH("m"+c.id,120):'')+'<button class="no sosb" data-a="sosm" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>'+waLink(c.tel,"Olá "+c.nome+", aqui é "+c.motoNome+", seu mototaxista do Mototáxi de Xinguara.")+'<div class="ride">'+('<label for="vl-'+esc(c.id)+'" style="margin-top:0">Valor da corrida (R$)</label><input id="vl-'+esc(c.id)+'" inputmode="decimal" placeholder="Ex.: 8,00" value="'+(brand&&brand.valor?String(brand.valor).replace(".",","):"")+'"><div class="row"><button class="pri" data-a="fim" data-c="'+esc(c.id)+'">Concluir corrida</button></div>')+'</div></div>'
   });
   pend.forEach(function(c){
     if(c===pend[0])ovOn(c,pend.length)
@@ -852,10 +853,10 @@ $("bfp").addEventListener("click",function(){
 function brl(v){return "R$ "+Number(v).toFixed(2).replace(".",",")}
 function hoje0(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
 var per="hoje";
-function ini(p){var d=new Date();d.setHours(0,0,0,0);if(p==="7d")return d.getTime()-6*864e5;if(p==="mes"){d.setDate(1);return d.getTime()}return d.getTime()}
+function ini(p){var d=new Date();d.setHours(0,0,0,0);if(p==="tudo")return 0;if(p==="7d")return d.getTime()-6*864e5;if(p==="mes"){d.setDate(1);return d.getTime()}return d.getTime()}
 function ganhos(p){var m={},t=ini(p||"hoje");corridas.forEach(function(c){var w=c.fim||c.atualizada||c.criada;if(c.status==="concluida"&&c.valor>0&&w>=t){var k=c.ponto+"|"+c.mid;m[k]=m[k]||{v:0,n:0,pg:0,px:0,dn:0,nome:c.motoNome,ponto:c.pontoNome,pi:c.ponto,k:c.mid};m[k].v+=c.valor;m[k].n++;if(c.pago){m[k].pg+=c.valor;if(c.recebido==="dinheiro")m[k].dn+=c.valor;else m[k].px+=c.valor}}});return m}
-function perBtns(){var o=[["hoje","Hoje"],["7d","7 dias"],["mes","Mês"]];return '<div class="seg">'+o.map(function(x){return '<button class="sm'+(per===x[0]?' on':'')+'" data-a="per" data-p="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
-function perTxt(){return per==="hoje"?"hoje":per==="7d"?"nos últimos 7 dias":"neste mês"}
+function perBtns(){var o=[["hoje","Hoje"],["7d","7 dias"],["mes","Mês"],["tudo","Tudo"]];return '<div class="seg">'+o.map(function(x){return '<button class="sm'+(per===x[0]?' on':'')+'" data-a="per" data-p="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
+function perTxt(){return per==="tudo"?"no total":per==="hoje"?"hoje":per==="7d"?"nos últimos 7 dias":"neste mês"}
 function fdt(t){var d=new Date(t);return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function gTxt(pi,x){var g=ganhos()[pi+"|"+mid(x)];return " · hoje "+(g?brl(g.v)+" ("+g.n+")":"R$ 0,00")}
 /* ---------- EXTRAS: SOS painel, relatorio, historico ---------- */
@@ -887,6 +888,9 @@ function resumo(){
   var h='<section class="card resumo"><div class="top"><h2>Ranking de ganhos</h2></div><div class="val">'+brl(tot)+'</div><div class="sub">'+n+' corrida(s) '+perTxt()+' · recebido '+brl(pg)+' · a receber '+brl(tot-pg)+'</div><div class="sub">Recebido em PIX '+brl(px)+' · em dinheiro '+brl(dn)+'</div>';
   if(arr.length){h+='<ol>';var mx=arr[0].v||1;arr.forEach(function(a,i){var nt=notaDe(a.pi,a.k);h+='<li><span class="n">'+(i+1)+'</span><span class="nm">'+esc(a.nome)+'<i>'+esc(a.ponto)+' · '+a.n+' corrida(s)'+recCanc(a.pi,a.k)+(nt.n?' · ★ '+nt.m.toFixed(1).replace(".",","):'')+'</i><span class="bar3"><i style="width:'+Math.round(a.v/mx*100)+'%"></i></span></span><b>'+brl(a.v)+'</b></li>'});h+='</ol>'}
   else h+='<p class="sub" style="margin:8px 0 0">Nenhuma corrida concluída neste período.</p>';
+  if(arr.length){var bp={};arr.forEach(function(a){var b=bp[a.pi]=bp[a.pi]||{nome:a.ponto,v:0,n:0,m:0};b.v+=a.v;b.n+=a.n;b.m++});
+    var bl=Object.keys(bp).map(function(k){return bp[k]}).sort(function(a,b){return b.v-a.v});
+    h+='<h3 style="margin:12px 0 4px">Por bairro</h3><ol>';bl.forEach(function(b,i){h+='<li><span class="n">'+(i+1)+'</span><span class="nm">'+esc(b.nome)+'<i>'+b.n+' corrida(s) · '+b.m+' mototaxista(s)'+(b.n?' · média '+brl(b.v/b.n):'')+'</i></span><b>'+brl(b.v)+'</b></li>'});h+='</ol>'}
   return h+'</section>'
 }
 function tlv(i,v){var l=String(v.length);if(l.length<2)l="0"+l;return i+l+v}
@@ -985,7 +989,7 @@ function aplicaMarca(){
   $("lg").innerHTML=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(b.logo||"")?'<img alt="" src="'+b.logo+'" style="width:100%;height:100%;object-fit:cover;border-radius:13px">':LOGO_SVG;
   if(alarmT===null)document.title=nomeApp();
   var ae=document.activeElement;
-  if(!(ae&&(ae.id==="bn"||ae.id==="bc"))){$("bn").value=b.nome||"";$("bc").value=cor||"#1d4ed8"}
+  if(!(ae&&(ae.id==="bn"||ae.id==="bc"||ae.id==="bv"))){$("bn").value=b.nome||"";$("bc").value=cor||"#1d4ed8";$("bv").value=b.valor?String(b.valor).replace(".",","):""}
 }
 document.addEventListener("change",function(e){
   var t=e.target;if(!t||t.id!=="mft")return;
@@ -1014,7 +1018,8 @@ $("bl").addEventListener("change",function(e){
 });
 $("bsv").addEventListener("click",function(){
   if(!db||!isAdm)return;
-  var o={nome:($("bn").value||"").trim().slice(0,40),cor:$("bc").value,logo:pendLogo!==null?pendLogo:((brand&&brand.logo)||"")};
+  var vb=parseFloat(String($("bv").value||"").replace(",","."));if($("bv").value&&!(vb>0&&vb<=500)){toast("Valor padrão inválido.");return}
+  var o={valor:vb>0?vb:0,nome:($("bn").value||"").trim().slice(0,40),cor:$("bc").value,logo:pendLogo!==null?pendLogo:((brand&&brand.logo)||"")};
   db.collection("config").doc("brand").set(o).then(function(){pendLogo=null;toast("Marca salva.")}).catch(err)
 });
 function wizSync(c,p){
