@@ -261,6 +261,8 @@ label{font-size:12px}
 .ride .row>select{flex:1;min-width:0}
 .ride .row>button.no,.ride .row>button[data-a="nova"]{flex:none}
 button.sosb{height:34px;min-height:0;line-height:1}
+.qm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qm button{font-size:12px!important;padding:5px 9px!important}
 label[for="mp"],#mp,label[for="mm"],#mm{display:none!important}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -353,6 +355,12 @@ A.call=function(acao,body){
   return fetch(SB_URL+"/functions/v1/acesso",{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+(A.token||SB_KEY)},body:JSON.stringify(Object.assign({acao:acao},body))})
    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.erro||"Erro de conexão. Tente de novo.");return j})},function(){throw new Error("Sem conexão com o servidor.")})
 };
+A.backup=function(){
+  function pg(tb,cols){var out=[];function nx(f){return Promise.resolve(sb.from(tb).select(cols).range(f,f+999)).then(function(r){ck(r);var d=r.data||[];out=out.concat(d);return d.length===1000?nx(f+1000):out})}return nx(0)}
+  return Promise.all([pg("docs","col,id,data,updated_at"),pg("perfis","user_id,papel,nome,tel,ponto,moto_id")]).then(function(r){
+    var o={gerado:new Date().toISOString(),docs:r[0],perfis:r[1]};
+    return dls.save({data:JSON.stringify(o),filename:"backup-mototaxi-"+new Date().toISOString().slice(0,10)+".json"}).then(function(){return r[0].length+r[1].length})})
+};
 window.__auth=A;
 var user={canEdit:function(){return A.ready.then(function(){return !!A.setupKey})},
   id:function(){return A.ready.then(function(){if(A.uid)return A.uid;try{var v=localStorage.getItem("uid");if(!v){v=uuid();localStorage.setItem("uid",v)}return v}catch(e){return uuid()}})}};
@@ -382,7 +390,7 @@ window.claude={use:function(n){return Promise.resolve(n==="db"?db:n==="user"?use
       <input id="bv" inputmode="decimal" placeholder="Valor padrão da corrida (R$)" aria-label="Valor padrão da corrida" style="max-width:200px">
       <button id="bsv">Salvar marca</button>
       <input id="cc" placeholder="Cupom (ex.: BEMVINDO10)" maxlength="20" style="max-width:210px"><select id="ct" style="max-width:90px"><option value="pct">%</option><option value="val">R$</option></select><input id="cv" inputmode="decimal" placeholder="Desconto" style="max-width:100px"><button id="csv">Salvar cupom</button>
-      <span id="cl" class="sub" style="flex-basis:100%"></span><input id="rpt" placeholder="Telefone do passageiro" inputmode="numeric" style="max-width:200px"><input id="rps" type="password" placeholder="Nova senha (mín. 6)" autocomplete="off" style="max-width:190px"><button id="rpb">Redefinir senha do passageiro</button>
+      <span id="cl" class="sub" style="flex-basis:100%"></span><input id="rpt" placeholder="Telefone do passageiro" inputmode="numeric" style="max-width:200px"><input id="rps" type="password" placeholder="Nova senha (mín. 6)" autocomplete="off" style="max-width:190px"><button id="rpb">Redefinir senha do passageiro</button><button id="bkb">Baixar backup dos dados</button>
     </span>
     <span id="alogin" style="display:none;gap:8px;flex-wrap:wrap">
       <input id="ap" type="password" placeholder="Senha do admin" autocomplete="off" style="max-width:190px">
@@ -400,7 +408,7 @@ window.claude={use:function(n){return Promise.resolve(n==="db"?db:n==="user"?use
   <div class="card" id="pauth">
     <h3 id="pat">Entrar como passageiro</h3>
     <label for="al">Telefone (com DDD)</label><input id="al" type="tel" inputmode="numeric" autocomplete="tel">
-    <label for="ah">Senha (mínimo 6 caracteres)</label><input id="ah" type="password" autocomplete="current-password">
+    <label for="ah">Senha (mínimo 6 caracteres)</label><input id="ah" type="password" autocomplete="current-password"><div id="tl" hidden style="margin-top:8px"><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="ta" style="width:auto;flex:none"><span>Li e aceito os <a href="#" id="tv">Termos e a Privacidade</a></span></label></div>
     <div id="anw" hidden><label for="an">Seu nome</label><input id="an" autocomplete="name"></div>
     <button class="pri act" id="ab">Entrar</button>
     <button class="act" id="as" type="button">Não tenho conta — Cadastrar</button>
@@ -426,6 +434,7 @@ window.claude={use:function(n){return Promise.resolve(n==="db"?db:n==="user"?use
   <div class="card" id="s3" hidden>
     <h3>Pagamento</h3><div id="psum" class="rate" style="margin:6px 0 10px"></div>
     <label for="pcu">Cupom de desconto (opcional)</label><input id="pcu" placeholder="Ex.: BEMVINDO10" autocapitalize="characters" maxlength="20" autocomplete="off">
+    <label for="pq">Agendar para depois (opcional)</label><input id="pq" type="datetime-local">
     <label for="pem">Contato de emergência para o SOS (WhatsApp com DDD, opcional)</label><input id="pem" type="tel" inputmode="numeric" placeholder="Ex.: 11999998888">
     <label>Forma de pagamento</label><div class="seg pf" id="pf"><button type="button" class="sm on" data-f="pix">PIX</button><button type="button" class="sm" data-f="dinheiro">Dinheiro</button></div>
     <button class="pri act" id="pc" disabled>Escolha uma moto</button><button class="act" data-a="pback" style="margin-top:8px">Voltar</button>
@@ -446,7 +455,16 @@ window.claude={use:function(n){return Promise.resolve(n==="db"?db:n==="user"?use
   <div id="mr"></div>
 </div>
 
-<footer class="foot">Atualização em tempo real · Mototáxi de Xinguara · <a href="#painel" id="fadm" style="color:inherit;opacity:.55">Administração</a></footer>
+<footer class="foot">Atualização em tempo real · Mototáxi de Xinguara · <a href="#" id="ftm" style="color:inherit">Termos e privacidade</a> · <a href="#painel" id="fadm" style="color:inherit;opacity:.55">Administração</a></footer>
+<div id="tm" style="display:none;position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.6);place-items:center;padding:16px"><div class="card" style="max-width:520px;max-height:80vh;overflow:auto;margin:0"><h3>Termos de uso e privacidade</h3>
+<p class="sub"><b>Quem somos.</b> Este serviço organiza a fila de mototaxistas por bairro em Xinguara. As corridas são feitas por mototaxistas autônomos; o serviço só conecta passageiro e mototaxista.</p>
+<p class="sub"><b>Dados que guardamos.</b> Nome, telefone, corridas (origem, destino, valor, forma de pagamento, notas e mensagens) e a localização do seu celular enquanto houver corrida em andamento.</p>
+<p class="sub"><b>Para que usamos.</b> Fazer a corrida acontecer, mostrar o mapa, enviar avisos, calcular valores e gerar relatórios. Não vendemos seus dados.</p>
+<p class="sub"><b>Quem vê.</b> O mototaxista da sua corrida vê seu nome, telefone e localização durante a corrida. O administrador vê as corridas para controle e suporte.</p>
+<p class="sub"><b>Seus direitos (LGPD).</b> Você pode pedir ao administrador para ver, corrigir ou apagar seus dados e sua conta.</p>
+<p class="sub"><b>Segurança.</b> Use uma senha que só você saiba. O botão SOS avisa o contato que você cadastrou, mas não substitui ligar para a polícia (190) ou o SAMU (192).</p>
+<p class="sub"><b>Responsabilidade.</b> O pagamento e a corrida são combinados entre passageiro e mototaxista. Use capacete e respeite o trânsito.</p>
+<button class="pri" id="tmx" style="width:100%;margin-top:8px">Fechar</button></div></div>
 <div id="toast"></div>
 <script>
 (function(){
@@ -577,10 +595,10 @@ function renderPass(){
   var r="";
   if(c){
     var t={pendente:["","Aguardando "+c.motoNome+" responder…"],aceita:["",c.etapa==="caminho"?c.motoNome+" está a caminho.":c.etapa==="chegou"?c.motoNome+" chegou! Encontre-o.":c.etapa==="corrida"?"Corrida em andamento com "+c.motoNome+".":"Corrida em andamento com "+c.motoNome+"."],recusada:["",c.expirada?c.motoNome+" não respondeu a tempo. Escolha outra moto.":c.motoNome+" recusou. Escolha outra moto."],concluida:["","Corrida concluída. Obrigado!"],cancelada:["","Corrida cancelada."]}[c.status]||["",c.status];
-    r='<div class="ride'+(c.status==="pendente"?' pend':'')+'"><b>'+t[0]+' '+esc(t[1])+'</b><div class="sub">'+esc(c.origem)+' → '+esc(c.destino)+(c.moto?' · '+esc(c.moto):'')+(c.forma?' · Pagamento: '+(c.forma==="dinheiro"?"dinheiro":"PIX"):'')+'</div>'+(c.status==="aceita"||c.status==="concluida"?stepsHtml(c):'')+(c.status==="aceita"?waLink(c.motoTel,"Olá "+c.motoNome+", sou "+c.nome+". Chamei você pelo Mototáxi de Xinguara. Estou em: "+c.origem+(c.lat!=null&&c.lng!=null?" - https://www.google.com/maps?q="+c.lat+","+c.lng:"")):'')+pagto(c)+rateHtml(c)+(ativa&&c.lat!=null?'<div class="sub" style="margin-top:6px">Sua localização está sendo compartilhada ao vivo com o mototaxista até a corrida terminar.</div>':'')+'<div class="row">'
+    r='<div class="ride'+(c.status==="pendente"?' pend':'')+'"><b>'+t[0]+' '+esc(t[1])+'</b><div class="sub">'+esc(c.origem)+' → '+esc(c.destino)+(c.moto?' · '+esc(c.moto):'')+(c.agendada?' · 🕒 Agendada: '+esc(fdt(c.agendada)):'')+(c.forma?' · Pagamento: '+(c.forma==="dinheiro"?"dinheiro":"PIX"):'')+'</div>'+(c.status==="aceita"||c.status==="concluida"?stepsHtml(c):'')+(c.status==="aceita"?waLink(c.motoTel,"Olá "+c.motoNome+", sou "+c.nome+". Chamei você pelo Mototáxi de Xinguara. Estou em: "+c.origem+(c.lat!=null&&c.lng!=null?" - https://www.google.com/maps?q="+c.lat+","+c.lng:"")):'')+pagto(c)+rateHtml(c)+(ativa&&c.lat!=null?'<div class="sub" style="margin-top:6px">Sua localização está sendo compartilhada ao vivo com o mototaxista até a corrida terminar.</div>':'')+'<div class="row">'
       +(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+' ('+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto) aplicado.</div>':'')
       +(c.sos?'<div class="sosban">SOS enviado. Se estiver em perigo, ligue <a href="tel:190">190</a>.</div>':'')
-      +(c.status==="aceita"&&(c.lat!=null||c.mlat!=null)?mapaPH("p",130):'')+(c.status==="aceita"?'<button class="no sosb" data-a="sos" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>':'')
+      +(c.status==="aceita"&&(c.lat!=null||c.mlat!=null)?mapaPH("p",130):'')+(c.status==="aceita"?msgBar("p",c):'')+(c.status==="aceita"?'<button class="no sosb" data-a="sos" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>':'')
       +(ativa?'<select id="cm" aria-label="Motivo do cancelamento" style="margin-top:8px">'+["Mudei de ideia","Demorou muito","Moto não chegou","Outro motivo"].map(function(m){return '<option'+(cmV===m?' selected':'')+'>'+m+'</option>'}).join("")+'</select><button class="no" data-a="cx" data-c="'+esc(c.id)+'">Cancelar</button>':'<button data-a="nova" data-c="'+esc(c.id)+'">Fechar</button>')+'</div></div>';
   }
   if(!(document.activeElement&&(document.activeElement.id==="rc"||document.activeElement.id==="cm")))$("pr").innerHTML=r;
@@ -610,6 +628,7 @@ $("vp").addEventListener("click",function(e){
     pstep=Math.min(3,pstep+1);renderPass()
   }
   else if(a==="pback"){pstep=Math.max(1,pstep-1);renderPass()}
+  else if(a==="qm"){qmSend(b)}
   else if(a==="star"){rating=+b.getAttribute("data-n");renderPass()}
   else if(a==="rate"){
     var cr=corridas.filter(function(x){return x.id===b.getAttribute("data-c")})[0];if(!cr||!(rating>=1&&rating<=5))return;
@@ -645,7 +664,8 @@ $("pc").addEventListener("click",function(){
   if(cu){cp=(cupons.l||[]).filter(function(z){return z.c===cu})[0];if(!cp){toast("Cupom inválido.");return}}
   ls("pem",digits($("pem").value));
   $("pc").disabled=true;
-  db.collection("corridas").doc().set({pid:pid,ponto:p.id,pontoNome:p.nome,mid:sel.mid,motoNome:x.n,moto:x.m||"",motoTel:x.tel||"",nome:n,tel:$("pt").value.trim(),origem:o||"Localização compartilhada",lat:loc?loc.lat:null,lng:loc?loc.lng:null,destino:d,forma:forma,cupom:cp?{c:cp.c,t:cp.t,v:cp.v}:null,status:"pendente",criada:Date.now()})
+  var ag=agTs();if(ag<0)return;
+  db.collection("corridas").doc().set({agendada:ag,pid:pid,ponto:p.id,pontoNome:p.nome,mid:sel.mid,motoNome:x.n,moto:x.m||"",motoTel:x.tel||"",nome:n,tel:$("pt").value.trim(),origem:o||"Localização compartilhada",lat:loc?loc.lat:null,lng:loc?loc.lng:null,destino:d,forma:forma,cupom:cp?{c:cp.c,t:cp.t,v:cp.v}:null,status:"pendente",criada:Date.now()})
     .then(function(){loc=null;pstep=1;$("pgs").textContent="";toast("Chamado enviado para "+x.n)}).catch(err)
 });
 
@@ -754,20 +774,30 @@ function renderMoto(){
   var gm=ganhos(per)[(p?p.id:"")+"|"+k],r=p&&x?'<div class="card"><div class="top"><h3>Meus ganhos</h3>'+perBtns()+'</div><div class="val">'+brl(gm?gm.v:0)+'</div><div class="sub">'+(gm?gm.n:0)+' corrida(s) '+perTxt()+' · recebido '+brl(gm?gm.pg:0)+' · a receber '+brl(gm?gm.v-gm.pg:0)+'</div><div class="sub">Recebido em PIX '+brl(gm?gm.px:0)+' · em dinheiro '+brl(gm?gm.dn:0)+'</div></div>':"";
   at.forEach(function(c){
     var ei=etapaIdx(c),prox=["Estou a caminho","Cheguei ao passageiro","Iniciar corrida"][ei];
-    r+='<div class="card"><h3>Corrida em andamento</h3>'+stepsHtml(c)+info(c)+(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+': '+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto. Digite o valor cheio, o sistema desconta.</div>':'')+(c.sos?'<div class="sosban">SOS acionado'+(c.sosPor==="pass"?" pelo passageiro":"")+'. Ligue <a href="tel:190">190</a> se necessário.</div>':'')+(c.lat!=null?mapaPH("m"+c.id,120):'')+'<button class="no sosb" data-a="sosm" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>'+waLink(c.tel,"Olá "+c.nome+", aqui é "+c.motoNome+", seu mototaxista do Mototáxi de Xinguara.")+'<div class="ride">'+('<label for="vl-'+esc(c.id)+'" style="margin-top:0">Valor da corrida (R$)</label><input id="vl-'+esc(c.id)+'" inputmode="decimal" placeholder="Ex.: 8,00" value="'+(brand&&brand.valor?String(brand.valor).replace(".",","):"")+'"><div class="row"><button class="pri" data-a="fim" data-c="'+esc(c.id)+'">Concluir corrida</button></div>')+'</div></div>'
+    r+='<div class="card"><h3>Corrida em andamento</h3>'+stepsHtml(c)+info(c)+(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+': '+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto. Digite o valor cheio, o sistema desconta.</div>':'')+(c.sos?'<div class="sosban">SOS acionado'+(c.sosPor==="pass"?" pelo passageiro":"")+'. Ligue <a href="tel:190">190</a> se necessário.</div>':'')+(c.lat!=null?mapaPH("m"+c.id,120):'')+'<button class="no sosb" data-a="sosm" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"🆘 SOS")+'</button>'+msgBar("m",c)+waLink(c.tel,"Olá "+c.nome+", aqui é "+c.motoNome+", seu mototaxista do Mototáxi de Xinguara.")+'<div class="ride">'+('<label for="vl-'+esc(c.id)+'" style="margin-top:0">Valor da corrida (R$)</label><input id="vl-'+esc(c.id)+'" inputmode="decimal" placeholder="Ex.: 8,00" value="'+(brand&&brand.valor?String(brand.valor).replace(".",","):"")+'"><div class="row"><button class="pri" data-a="fim" data-c="'+esc(c.id)+'">Concluir corrida</button></div>')+'</div></div>'
   });
   pend.forEach(function(c){
     if(c===pend[0])ovOn(c,pend.length)
   });
   var conc=mine.filter(function(c){return c.status==="concluida"&&c.valor>0}).sort(function(a,b){return (b.fim||b.atualizada||b.criada)-(a.fim||a.atualizada||a.criada)}).slice(0,15);
-  if(conc.length){r+='<div class="card"><h3>Últimas corridas</h3><ol>';conc.forEach(function(c){r+='<li><span class="nm">'+esc(c.nome)+'<i>'+esc(fdt(c.fim||c.atualizada||c.criada))+' · '+esc(c.origem)+' → '+esc(c.destino)+(c.nota>0?' · nota '+c.nota+'/5':'')+'</i></span><b>'+brl(c.valor)+'</b>'+(c.pago?'<span class="tag">PAGO · '+(c.recebido==="dinheiro"?"dinheiro":"PIX")+'</span>':'<button class="sm ok" data-a="pago" data-f="pix" data-c="'+esc(c.id)+'">Recebi PIX</button><button class="sm ok" data-a="pago" data-f="dinheiro" data-c="'+esc(c.id)+'">Recebi dinheiro</button>')+'</li>'});r+='</ol></div>'}
+  if(conc.length){r+='<div class="card"><h3>Últimas corridas</h3><ol>';conc.forEach(function(c){r+='<li><span class="nm">'+esc(c.nome)+'<i>'+esc(fdt(c.fim||c.atualizada||c.criada))+' · '+esc(c.origem)+' → '+esc(c.destino)+(c.nota>0?' · nota '+c.nota+'/5':'')+'</i></span><b>'+brl(c.valor)+'</b>'+(c.notaP>0?'<span class="tag">Passageiro ★'+c.notaP+'</span>':'<span class="qm">'+[1,2,3,4,5].map(function(i){return '<button class="sm" data-a="np" data-n="'+i+'" data-c="'+esc(c.id)+'" title="Avaliar passageiro">'+i+'★</button>'}).join("")+'</span>')+(c.pago?'<span class="tag">PAGO · '+(c.recebido==="dinheiro"?"dinheiro":"PIX")+'</span>':'<button class="sm ok" data-a="pago" data-f="pix" data-c="'+esc(c.id)+'">Recebi PIX</button><button class="sm ok" data-a="pago" data-f="dinheiro" data-c="'+esc(c.id)+'">Recebi dinheiro</button>')+'</li>'});r+='</ol></div>'}
   if(!pend.length&&!at.length)r+='<p class="sub" style="text-align:center">Nenhuma corrida no momento.</p>';
   if(!(document.activeElement&&document.activeElement.tagName==="INPUT"&&$("mr").contains(document.activeElement)))$("mr").innerHTML=r;
   at.forEach(function(c){if(c.lat!=null)mapaUp($("mr"),"m"+c.id,{lat:c.lat,lng:c.lng},myPos||(c.mlat!=null?{lat:c.mlat,lng:c.mlng}:null))});
   if(pend.length>lastPend){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
   lastPend=pend.length;aviso(pend.length);
 }
-function info(c){return '<p style="margin:8px 0 0"><b>'+esc(c.nome)+'</b>'+(c.tel?' · '+esc(c.tel):'')+'</p><p class="sub">De: '+esc(c.origem)+'<br>Para: '+esc(c.destino)+(c.forma?'<br>Pagamento: <b>'+(c.forma==="dinheiro"?"Dinheiro":"PIX")+'</b>':'')+'</p>'+(c.lat!=null&&c.lng!=null?'<p style="margin:6px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination='+Number(c.lat).toFixed(6)+','+Number(c.lng).toFixed(6)+'" target="_blank" rel="noopener"><b>Abrir rota até o passageiro</b></a></p>'+distTxt(c):'')}
+document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;if(t.closest("#ftm,#tv")){e.preventDefault();$("tm").style.display="grid"}else if(t.closest("#tmx")||t.id==="tm")$("tm").style.display="none"});
+var MSGP=["Estou na porta","Pode esperar 2 min","Estou indo até você","Preciso de mais um tempinho"],MSGM=["Cheguei","Estou a 2 min","Não encontrei você","Estou saindo agora"],lastMM={id:"",at:0};
+function msgBar(r,c){
+  var rec=r==="p"?c.msgM:c.msgP,L=r==="p"?MSGP:MSGM,h="";
+  if(rec&&rec.t)h+='<p class="sub" style="margin:8px 0 0">💬 <b>'+esc(r==="p"?(c.motoNome||"Mototaxista"):(c.nome||"Passageiro"))+':</b> '+esc(rec.t)+' · '+esc(fdt(rec.at))+'</p>';
+  return h+'<div class="qm">'+L.map(function(t,i){return '<button class="sm" data-a="qm" data-r="'+r+'" data-i="'+i+'" data-c="'+esc(c.id)+'">'+esc(t)+'</button>'}).join("")+'</div>'
+}
+function qmSend(b){var id=b.getAttribute("data-c"),r=b.getAttribute("data-r"),t=(r==="p"?MSGP:MSGM)[+b.getAttribute("data-i")];if(!t)return;var m={t:t,at:Date.now()};upCorrida(id,r==="p"?{msgP:m}:{msgM:m}).then(function(){toast("Mensagem enviada.")}).catch(err)}
+function passMedia(c){var s=0,n=0;corridas.forEach(function(x){if(x.pid===c.pid&&x.notaP>0){s+=x.notaP;n++}});return n?'<p class="sub" style="margin:4px 0 0">Passageiro: ★ '+(s/n).toFixed(1).replace(".",",")+' ('+n+')</p>':""}
+function agTs(){var v=($("pq")||{value:""}).value;if(!v)return 0;var t=new Date(v).getTime();if(!(t>Date.now()+600000)){toast("Escolha um horário de pelo menos 10 minutos à frente, ou deixe vazio para chamar agora.");return -1}if(t>Date.now()+7*864e5){toast("Agende no máximo para 7 dias.");return -1}return t}
+function info(c){return (c.agendada?'<p style="margin:8px 0 0"><b>🕒 Agendada para '+esc(fdt(c.agendada))+'</b></p>':'')+passMedia(c)+'<p style="margin:8px 0 0"><b>'+esc(c.nome)+'</b>'+(c.tel?' · '+esc(c.tel):'')+'</p><p class="sub">De: '+esc(c.origem)+'<br>Para: '+esc(c.destino)+(c.forma?'<br>Pagamento: <b>'+(c.forma==="dinheiro"?"Dinheiro":"PIX")+'</b>':'')+'</p>'+(c.lat!=null&&c.lng!=null?'<p style="margin:6px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination='+Number(c.lat).toFixed(6)+','+Number(c.lng).toFixed(6)+'" target="_blank" rel="noopener"><b>Abrir rota até o passageiro</b></a></p>'+distTxt(c):'')}
 $("mp").addEventListener("change",function(){ls("mp",$("mp").value);sig.mm="";renderMoto()});
 $("mm").addEventListener("change",function(){ls("mm",$("mm").value);renderMoto()});
 $("vm").addEventListener("click",function(e){
@@ -783,11 +813,13 @@ $("vm").addEventListener("click",function(e){
   else if(a==="pago"&&c)upCorrida(c.id,{pago:true,recebido:b.getAttribute("data-f")||"pix",pagoEm:Date.now()}).catch(err);
   else if(a==="spix"){var kv=($("mpix").value||"").trim();if(kv.length>77){toast("Chave PIX muito longa.");return}setMoto(pI,k,function(f,i){f[i].pix=kv}).then(function(){toast(kv?"Chave PIX salva.":"Chave PIX removida.")})}
   else if(a==="etapa"&&c){var ni=etapaIdx(c)+1;if(ni>3)return;upCorrida(c.id,{etapa:ETAPAS[ni][0],etapaAt:Date.now()}).catch(err)}
+  else if(a==="qm"){qmSend(b)}
+  else if(a==="np"&&c){upCorrida(c.id,{notaP:+b.getAttribute("data-n")}).then(function(){toast("Passageiro avaliado.")}).catch(err)}
   else if(a==="alarm"){alarmOn=!alarmOn;ls("alarm",alarmOn?"on":"off");if(alarmOn)audioOk();aviso(lastPend);renderMoto()}
   else if(a==="teste"){if(audioOk())toca();else toast("Toque de novo para liberar o som.")}
   else if(a==="swa"){var wv=digits(($("mwa")||{value:""}).value);if(wv&&(wv.length<10||wv.length>13)){toast("Digite o WhatsApp com DDD.");return}setMoto(pI,k,function(f,i){f[i].tel=wv}).then(function(){toast(wv?"WhatsApp salvo.":"WhatsApp removido.")})}
   else if(a==="no"&&c)upCorrida(c.id,{status:"recusada"}).catch(err);
-  else if(a==="ok"&&c)upCorrida(c.id,{status:"aceita",aceitaEm:Date.now(),motoTel:motoTelDe(c)}).then(function(){return setMoto(c.ponto,c.mid,function(f,i){var y=f.splice(i,1)[0];y.o=true;f.push(y)})}).catch(err);
+  else if(a==="ok"&&c)upCorrida(c.id,{status:"aceita",aceitaEm:Date.now(),motoTel:motoTelDe(c)}).then(function(){if(c.agendada&&c.agendada>Date.now()+600000)return;return setMoto(c.ponto,c.mid,function(f,i){var y=f.splice(i,1)[0];y.o=true;f.push(y)})}).catch(err);
   else if(a==="fim"&&c){var vi=$("vl-"+c.id),vv=parseFloat(String(vi?vi.value:"").replace(",","."));if(!(vv>0&&vv<1000)){toast("Informe o valor da corrida (ex.: 8,00).");return}var pp=get(c.ponto),xx=pp&&pp.fila[idxMoto(pp.fila,c.mid)];upCorrida(c.id,{status:"concluida",fim:Date.now(),valor:descVal(c,vv),bruto:c.cupom?Math.round(vv*100)/100:null,pix:(xx&&xx.pix)||""}).then(function(){return setMoto(c.ponto,c.mid,function(f,i){f[i].o=false})}).catch(err)}
 });
 
@@ -799,7 +831,7 @@ function applyPass(){
   if(pass){$("pn").value=pass.nome;$("pt").value=pass.tel;$("pn").readOnly=true;$("pt").readOnly=true;$("pwho").textContent="Olá, "+pass.nome;pid=(window.__auth&&__auth.uid)||pid}
   renderAll()
 }
-function setCad(v){cad=v;$("anw").hidden=!v;$("pat").textContent=v?"Criar conta de passageiro":"Entrar como passageiro";$("ab").textContent=v?"Cadastrar":"Entrar";$("as").textContent=v?"Já tenho conta — Entrar":"Não tenho conta — Cadastrar"}
+function setCad(v){cad=v;if($("tl"))$("tl").hidden=!v;$("anw").hidden=!v;$("pat").textContent=v?"Criar conta de passageiro":"Entrar como passageiro";$("ab").textContent=v?"Cadastrar":"Entrar";$("as").textContent=v?"Já tenho conta — Entrar":"Não tenho conta — Cadastrar"}
 $("as").addEventListener("click",function(){setCad(!cad)});
 function entrou(){}
 $("ab").addEventListener("click",function(){
@@ -807,7 +839,7 @@ $("ab").addEventListener("click",function(){
   var A=window.__auth,tel=digits($("al").value),senha=$("ah").value,nome=$("an").value.trim();
   if(tel.length<10||tel.length>13){toast("Digite o telefone com DDD.");return}
   if(senha.length<6){toast("A senha precisa ter pelo menos 6 caracteres.");return}
-  if(cad&&!nome){toast("Digite seu nome.");return}
+  if(cad&&!nome){toast("Digite seu nome.");return}if(cad&&!$("ta").checked){toast("Aceite os termos para criar a conta.");return}
   var p=cad?A.call("cadastrar",{tel:tel,senha:senha,nome:nome}).then(function(){return A.signIn(A.emailPass(tel),senha)}):A.signIn(A.emailPass(tel),senha);
   p.then(function(){$("ah").value=""}).catch(function(e){toast(e&&e.message?e.message:"Não consegui entrar.")})
 });
@@ -966,6 +998,7 @@ function rateHtml(c){
 $("vp").addEventListener("input",function(e){if(e.target&&e.target.id==="rc")rcTxt=e.target.value});
 function notif(c){
   var id=c?c.id:"",st=c?c.status:"",et=c?(c.etapa||""):"";
+  if(c&&c.msgM){if(lastMM.id===c.id&&c.msgM.at!==lastMM.at)toast("🏍️ "+c.msgM.t);lastMM={id:c.id,at:c.msgM.at}}else lastMM={id:id,at:0};
   if(c&&id===lastRide.id&&(st!==lastRide.status||et!==lastRide.etapa)){
     var m="";
     if(st==="aceita"&&et)m=c.motoNome+({caminho:" está a caminho!",chegou:" chegou! Encontre o mototaxista.",corrida:": corrida iniciada."}[et]||"");
@@ -1001,6 +1034,7 @@ document.addEventListener("change",function(e){
 });
 setInterval(function(){try{var p=get($("mp").value),k=$("mm").value,x=p&&p.fila[idxMoto(p.fila,k)];if(x&&x.p&&x.pv&&Date.now()>x.pv){setMoto(p.id,k,function(f,i){f[i].p=false;f[i].pv=0}).then(function(){toast("Sua folga acabou: você voltou para a fila.")})}}catch(e){}},15000);
 function cupList(){var l=cupons.l||[];$("cl").textContent=l.length?"Cupons ativos: "+l.map(function(z){return z.c+" ("+(z.t==="pct"?z.v+"%":"R$ "+z.v)+")"}).join(", ")+". Para remover, digite o código e deixe o desconto vazio.":"Nenhum cupom ativo."}
+$("bkb").addEventListener("click",function(){window.__auth.backup().then(function(n){toast("Backup baixado ("+n+" registros). Guarde em lugar seguro.")}).catch(function(e){toast(e.message||"Não consegui gerar o backup.")})});
 $("rpb").addEventListener("click",function(){var t=digits($("rpt").value),sn=$("rps").value;if(t.length<10){toast("Digite o telefone do passageiro.");return}if(sn.length<6){toast("A senha precisa ter pelo menos 6 caracteres.");return}window.__auth.call("passageiro_senha",{tel:t,senha:sn}).then(function(){$("rpt").value="";$("rps").value="";toast("Senha do passageiro redefinida.")}).catch(function(e){toast(e.message)})});
 $("csv").addEventListener("click",function(){
   var c=($("cc").value||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,""),t=$("ct").value,raw=String($("cv").value||"").trim(),v=parseFloat(raw.replace(",","."));
