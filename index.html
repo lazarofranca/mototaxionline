@@ -219,6 +219,16 @@ body.motoonly{padding-bottom:16px!important}
 body.motoonly #ms button[data-a="sair"]{position:fixed!important;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:auto!important;margin:0!important;z-index:30;padding:8px 14px;border-radius:999px;font-weight:700}
 body.motoonly #vm{padding-top:36px}
 .tab[data-v="passageiro"] svg{color:#34d399}.tab[data-v="mototaxista"] svg{color:#fbbf24}.tab[data-v="painel"] svg{color:#c084fc}.tab svg{filter:drop-shadow(0 0 6px currentColor)}.tab.on svg,.tab.active svg{filter:drop-shadow(0 0 8px currentColor)}
+body:not(.adm) .tab[data-v="painel"]{display:none}
+:root .seg button.on,:root[data-theme] .seg button.on{background:var(--brand)!important;color:var(--brandtx)!important;border-color:#fff!important;box-shadow:0 0 0 2px var(--brand),0 6px 16px rgba(29,78,216,.45)!important}
+#pf button.on::before{content:"✓ "}
+:root .stars button.on,:root[data-theme] .stars button.on{background:#f59e0b!important;color:#1a1300!important;border-color:#fde68a!important;box-shadow:0 0 12px rgba(245,158,11,.6)!important}
+:root .tab.on,:root[data-theme] .tab.on{background:var(--brand)!important;color:var(--brandtx)!important}
+:root[data-theme="dark"] button.ok{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--ac)!important;color:#04210f!important}
+.ride{border:1px solid var(--glb);background:var(--gl);box-shadow:var(--gls)}
+.ride.pend{border-color:var(--wa);background:var(--wabg)}
+.steps span.on{color:var(--brand);border-top-color:var(--brand)}
+:root[data-theme="dark"] .steps span.on{color:#93c5fd;border-top-color:#60a5fa}
 label[for="mp"],#mp,label[for="mm"],#mm{display:none!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d4ed8">
@@ -402,7 +412,7 @@ window.claude={use:function(n){return Promise.resolve(n==="db"?db:n==="user"?use
   <div id="mr"></div>
 </div>
 
-<footer class="foot">Atualização em tempo real · Mototáxi de Xinguara</footer>
+<footer class="foot">Atualização em tempo real · Mototáxi de Xinguara · <a href="#painel" id="fadm" style="color:inherit;opacity:.55">Administração</a></footer>
 <div id="toast"></div>
 <script>
 (function(){
@@ -532,7 +542,7 @@ function renderPass(){
   $("pc").textContent=ativa?"Você já tem uma corrida em andamento":m?"Chamar "+m.n:"Escolha uma moto";
   var r="";
   if(c){
-    var t={pendente:["","Aguardando "+c.motoNome+" responder…"],aceita:["",c.etapa==="caminho"?c.motoNome+" está a caminho.":c.etapa==="chegou"?c.motoNome+" chegou! Encontre-o.":c.etapa==="corrida"?"Corrida em andamento com "+c.motoNome+".":c.motoNome+" aceitou! Ele vai sair em direção a você."],recusada:["",c.expirada?c.motoNome+" não respondeu a tempo. Escolha outra moto.":c.motoNome+" recusou. Escolha outra moto."],concluida:["","Corrida concluída. Obrigado!"],cancelada:["","Corrida cancelada."]}[c.status]||["",c.status];
+    var t={pendente:["","Aguardando "+c.motoNome+" responder…"],aceita:["",c.etapa==="caminho"?c.motoNome+" está a caminho.":c.etapa==="chegou"?c.motoNome+" chegou! Encontre-o.":c.etapa==="corrida"?"Corrida em andamento com "+c.motoNome+".":"Corrida em andamento com "+c.motoNome+"."],recusada:["",c.expirada?c.motoNome+" não respondeu a tempo. Escolha outra moto.":c.motoNome+" recusou. Escolha outra moto."],concluida:["","Corrida concluída. Obrigado!"],cancelada:["","Corrida cancelada."]}[c.status]||["",c.status];
     r='<div class="ride'+(c.status==="pendente"?' pend':'')+'"><b>'+t[0]+' '+esc(t[1])+'</b><div class="sub">'+esc(c.origem)+' → '+esc(c.destino)+(c.moto?' · '+esc(c.moto):'')+(c.forma?' · Pagamento: '+(c.forma==="dinheiro"?"dinheiro":"PIX"):'')+'</div>'+(c.status==="aceita"||c.status==="concluida"?stepsHtml(c):'')+(c.status==="aceita"?waLink(c.motoTel,"Olá "+c.motoNome+", sou "+c.nome+". Chamei você pelo Mototáxi de Xinguara. Estou em: "+c.origem+(c.lat!=null&&c.lng!=null?" - https://www.google.com/maps?q="+c.lat+","+c.lng:"")):'')+pagto(c)+rateHtml(c)+(ativa&&c.lat!=null?'<div class="sub" style="margin-top:6px">Sua localização está sendo compartilhada ao vivo com o mototaxista até a corrida terminar.</div>':'')+'<div class="row">'
       +(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+' ('+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto) aplicado.</div>':'')
       +(c.sos?'<div class="sosban">SOS enviado. Se estiver em perigo, ligue <a href="tel:190">190</a>.</div>':'')
@@ -674,7 +684,7 @@ function renderMoto(){
   var gm=ganhos(per)[(p?p.id:"")+"|"+k],r=p&&x?'<div class="card"><div class="top"><h3>Meus ganhos</h3>'+perBtns()+'</div><div class="val">'+brl(gm?gm.v:0)+'</div><div class="sub">'+(gm?gm.n:0)+' corrida(s) '+perTxt()+' · recebido '+brl(gm?gm.pg:0)+' · a receber '+brl(gm?gm.v-gm.pg:0)+'</div><div class="sub">Recebido em PIX '+brl(gm?gm.px:0)+' · em dinheiro '+brl(gm?gm.dn:0)+'</div></div>':"";
   at.forEach(function(c){
     var ei=etapaIdx(c),prox=["Estou a caminho","Cheguei ao passageiro","Iniciar corrida"][ei];
-    r+='<div class="card"><h3>Corrida em andamento</h3>'+stepsHtml(c)+info(c)+(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+': '+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto. Digite o valor cheio, o sistema desconta.</div>':'')+(c.sos?'<div class="sosban">SOS acionado'+(c.sosPor==="pass"?" pelo passageiro":"")+'. Ligue <a href="tel:190">190</a> se necessário.</div>':'')+'<button class="no sosb" data-a="sosm" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"SOS · pedir ajuda")+'</button>'+waLink(c.tel,"Olá "+c.nome+", aqui é "+c.motoNome+", seu mototaxista do Mototáxi de Xinguara.")+'<div class="ride">'+(ei<3?'<button class="pri act" style="margin-top:0" data-a="etapa" data-c="'+esc(c.id)+'">'+prox+'</button>':'<label for="vl-'+esc(c.id)+'" style="margin-top:0">Valor da corrida (R$)</label><input id="vl-'+esc(c.id)+'" inputmode="decimal" placeholder="Ex.: 8,00"><div class="row"><button class="ok" data-a="fim" data-c="'+esc(c.id)+'">Concluir corrida</button></div>')+'</div></div>'
+    r+='<div class="card"><h3>Corrida em andamento</h3>'+stepsHtml(c)+info(c)+(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+': '+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto. Digite o valor cheio, o sistema desconta.</div>':'')+(c.sos?'<div class="sosban">SOS acionado'+(c.sosPor==="pass"?" pelo passageiro":"")+'. Ligue <a href="tel:190">190</a> se necessário.</div>':'')+'<button class="no sosb" data-a="sosm" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"SOS · pedir ajuda")+'</button>'+waLink(c.tel,"Olá "+c.nome+", aqui é "+c.motoNome+", seu mototaxista do Mototáxi de Xinguara.")+'<div class="ride">'+('<label for="vl-'+esc(c.id)+'" style="margin-top:0">Valor da corrida (R$)</label><input id="vl-'+esc(c.id)+'" inputmode="decimal" placeholder="Ex.: 8,00"><div class="row"><button class="pri" data-a="fim" data-c="'+esc(c.id)+'">Concluir corrida</button></div>')+'</div></div>'
   });
   pend.forEach(function(c){
     if(c===pend[0])ovOn(c,pend.length)
@@ -741,7 +751,7 @@ function sincAuth(){
 setCad(false);
 function applyAdmin(){
   var A=window.__auth,pf=A&&A.perfil,tem=!!admDoc,ok=admLoaded&&!!pf&&pf.papel==="admin";
-  isAdm=ok;
+  isAdm=ok;document.body.classList.toggle("adm",ok);
   $("amsg").textContent=!admLoaded?"":ok?"Modo administrador ativo: cadastre pontos acima e motos dentro de cada ponto.":tem?"Para cadastrar pontos e motos, entre com a senha de administrador.":isOwner?"Crie a senha do administrador.":"O administrador ainda não foi criado.";
   $("admin").style.display=ok?"flex":"none";
   $("alogin").style.display=(admLoaded&&!ok&&(tem||isOwner))?"flex":"none";
@@ -866,8 +876,8 @@ document.addEventListener("click",function(){
 function waNum(t){var d=digits(t);if(d.length<10)return "";if(d.length<=11)d="55"+d;return d}
 function waLink(t,msg){var n=waNum(t);return n?'<a class="wa" href="https://wa.me/'+n+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Conversar no WhatsApp</a>':""}
 function motoTelDe(c){var p=get(c.ponto),x=p&&p.fila[idxMoto(p.fila,c.mid)];return (x&&x.tel)||c.motoTel||""}
-var ETAPAS=[["aceita","Aceita"],["caminho","A caminho"],["chegou","Chegou"],["corrida","Em corrida"],["concluida","Concluída"]];
-function etapaIdx(c){if(c.status==="concluida")return 4;var i=0;ETAPAS.forEach(function(e,j){if(c.etapa===e[0])i=j});return i}
+var ETAPAS=[["aceita","Em corrida"],["concluida","Concluída"]];
+function etapaIdx(c){return c.status==="concluida"?1:0}
 function stepsHtml(c){var n=etapaIdx(c);return '<div class="steps">'+ETAPAS.map(function(e,j){return '<span class="'+(j<=n?'on':'')+'">'+e[1]+'</span>'}).join("")+'</div>'}
 function notaDe(pi,k){var z=notasCfg[pi+"|"+k];if(z&&z.n)return {m:Number(z.m),n:z.n};var s=0,n=0;corridas.forEach(function(c){if(c.ponto===pi&&c.mid===k&&c.nota>0){s+=c.nota;n++}});return {m:n?s/n:0,n:n}}
 function notaTxt(pi,x){var r=notaDe(pi,mid(x));return r.n?"★ "+r.m.toFixed(1).replace(".",",")+" ("+r.n+")":""}
@@ -993,7 +1003,7 @@ function renderAll(){
   track();if(view!=="mototaxista"){aviso(0);ovOff()}if(view==="painel")renderPainel();else if(view==="passageiro")renderPass();else renderMoto()
 }
 function setView(v){
-  if(["painel","passageiro","mototaxista"].indexOf(v)<0)v="painel";
+  if(["painel","passageiro","mototaxista"].indexOf(v)<0)v="passageiro";
   if(document.body.classList.contains("motoonly")){v="mototaxista";if(location.hash!=="#mototaxista")location.hash="mototaxista"}
   view=v;
   $("g").hidden=v!=="painel";$("bar").hidden=v!=="painel";$("vp").hidden=v!=="passageiro";$("vm").hidden=v!=="mototaxista";
