@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mototáxi de Xinguara</title>
+<meta name="claude:search" content="Sistema online de fila de mototáxi por bairro. O passageiro chama a moto que está na vez e paga por PIX ou dinheiro, o mototaxista recebe o alarme, aceita a corrida, avança as etapas e vê seus ganhos, e o painel mostra a fila de cada ponto. Visual limpo em amarelo e azul-marinho, com modo escuro. Também conhecido como app de mototáxi ou fila de pontos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f5f6f8;--card:#fff;--tx:#14181f;--mut:#6b7280;--bd:#e2e5ea;--ac:#16a34a;--acbg:#dcfce7;--wa:#b45309;--wabg:#fef3c7;--bt:#14181f;--bttx:#fff;--rd:#dc2626}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--card:#171b22;--tx:#eef1f5;--mut:#9aa3b2;--bd:#262c36;--ac:#4ade80;--acbg:#12301d;--wa:#fbbf24;--wabg:#33260a;--bt:#eef1f5;--bttx:#0e1116;--rd:#f87171}}
+:root[data-theme="dark"]{--bg:#0e1116;--card:#171b22;--tx:#eef1f5;--mut:#9aa3b2;--bd:#262c36;--ac:#4ade80;--acbg:#12301d;--wa:#fbbf24;--wabg:#33260a;--bt:#eef1f5;--bttx:#0e1116;--rd:#f87171}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+header{padding:18px 16px 8px;max-width:1100px;margin:auto}
+h1{font-size:22px;margin:0 0 2px}
+.sub{color:var(--mut);font-size:14px;margin:0}
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tab{flex:1;padding:10px 6px;font-weight:600}
+.tab.on{background:var(--bt);color:var(--bttx);border-color:var(--bt)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);min-width:0;width:100%}
+.bar input{flex:1;min-width:160px;width:auto}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 12px;border-radius:10px}
+button.pri{background:var(--bt);color:var(--bttx);border-color:var(--bt);font-weight:600}
+button.ok{background:var(--ac);color:var(--bttx);border-color:var(--ac);font-weight:700}
+button.no{color:var(--rd);border-color:var(--rd);font-weight:700}
+button.sm{padding:4px 8px;font-size:12px}
+button:disabled{opacity:.5;cursor:default}
+main,.wrap{max-width:1100px;margin:auto;padding:8px 16px 40px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.wrap{max-width:520px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+main .card{margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h2,.card h3{font-size:17px;margin:0}
+.vez{margin:10px 0;padding:12px;border-radius:12px;background:var(--acbg);border:1px solid var(--ac)}
+.vez small{display:block;color:var(--ac);font-weight:700;letter-spacing:.06em;font-size:11px}
+.vez b{font-size:22px;display:block}
+.vez span{color:var(--mut);font-size:13px}
+.vez.nada{background:var(--wabg);border-color:var(--wa)}
+.vez.nada small{color:var(--wa)}
+ol{list-style:none;margin:10px 0 0;padding:0}
+li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--bd);font-size:14px}
+li .n{width:22px;height:22px;border-radius:50%;background:var(--bd);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+li.cur .n{background:var(--ac);color:var(--bttx)}
+li.p{opacity:.55}
+li .nm{flex:1;min-width:0}
+li .nm i{display:block;color:var(--mut);font-style:normal;font-size:12px}
+.tag{font-size:11px;background:var(--acbg);color:var(--ac);padding:2px 6px;border-radius:6px}
+.act{width:100%;margin-top:10px}
+.add{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.add input,.add select{flex:1;min-width:90px;padding:7px 9px;font-size:14px;width:auto}
+.vazio{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.ride{border:1px solid var(--ac);background:var(--acbg);border-radius:12px;padding:12px;margin-top:10px}
+.ride.pend{border-color:var(--wa);background:var(--wabg)}
+.ride .row{display:flex;gap:8px;margin-top:10px}
+.ride .row button{flex:1;padding:12px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--bt);color:var(--bttx);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:5}
+.rd{color:var(--rd)}
+
+/* ===== visual profissional ===== */
+:root{--bg:#f4f5f7;--card:#fff;--tx:#0f172a;--mut:#64748b;--bd:#e5e7eb;--ac:#15803d;--acbg:#ecfdf3;--brand:#1d4ed8;--brandtx:#ffffff;--wa:#b45309;--wabg:#fffbeb;--bt:#0f172a;--bttx:#fff;--rd:#dc2626;--sh:0 1px 2px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f17;--card:#131a26;--tx:#e8edf5;--mut:#93a0b4;--bd:#222c3b;--ac:#4ade80;--acbg:#10281b;--brand:#60a5fa;--brandtx:#0b1220;--wa:#fbbf24;--wabg:#2b210a;--bt:#e8edf5;--bttx:#0b0f17;--rd:#f87171;--sh:none}}
+:root[data-theme="dark"]{--bg:#0b0f17;--card:#131a26;--tx:#e8edf5;--mut:#93a0b4;--bd:#222c3b;--ac:#4ade80;--acbg:#10281b;--brand:#60a5fa;--brandtx:#0b1220;--wa:#fbbf24;--wabg:#2b210a;--bt:#e8edf5;--bttx:#0b0f17;--rd:#f87171;--sh:none}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-size:15px}
+header{padding:20px 16px 10px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--brand);color:var(--brandtx);display:grid;place-items:center;flex:none}
+.logo svg{width:24px;height:24px}
+h1{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0}
+.tabs{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;gap:4px;margin-top:16px;box-shadow:var(--sh)}
+.tab{border:0;background:transparent;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;border-radius:10px;font-weight:600;font-size:14px}
+.tab svg{width:17px;height:17px;flex:none}
+.tab.on{background:var(--bt);color:var(--bttx)}
+.tab:not(.on):hover{background:var(--bg)}
+input,select{border-radius:10px;padding:11px 12px;font-size:15px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.28)}
+button{border-radius:10px;font-weight:600;font-size:14px;transition:transform .05s,opacity .15s,background .15s}
+button:active:not(:disabled){transform:scale(.98)}
+button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+button.sm{font-size:12px;font-weight:600}
+button.pri,button.ok,button.no{padding:12px 14px}
+.card{border-radius:16px;box-shadow:var(--sh);padding:16px}
+.top h2,.card h3{font-weight:700;letter-spacing:-.01em}
+.card h3{margin-bottom:4px}
+.vez{border:0;border-left:4px solid var(--ac);border-radius:12px;padding:12px 14px}
+.vez.nada{border-left-color:var(--wa)}
+.vez small{font-size:10.5px;letter-spacing:.1em}
+.vez b{font-size:21px;font-weight:800;letter-spacing:-.02em}
+li{padding:9px 0}
+li .n{background:var(--bg);color:var(--mut);border:1px solid var(--bd)}
+li.cur .n{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tag{font-weight:700;letter-spacing:.04em;font-size:10.5px;padding:3px 7px}
+.ride{border-radius:14px}
+.vazio{font-size:14px}
+.foot{max-width:1100px;margin:0 auto;padding:0 16px 28px;text-align:center;color:var(--mut);font-size:12px}
+.val{font-size:28px;font-weight:800;letter-spacing:-.02em}.resumo{grid-column:1/-1}.resumo li b{font-size:14px}
+.pay{margin-top:10px;padding:12px;border:1px dashed var(--bd);border-radius:12px;background:var(--card)}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:11px;word-break:break-all;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;margin-top:6px;user-select:all;max-height:76px;overflow:auto}
+.pay .row{display:flex;gap:8px;margin-top:8px}.pay .row button{flex:1;padding:10px}
+.seg{display:flex;gap:4px}.seg button.on{background:var(--bt);color:var(--bttx);border-color:var(--bt)}
+.pf button{flex:1;padding:10px}.card li{flex-wrap:wrap}
+.row2{display:flex;gap:8px;margin-top:8px}.row2 button{flex:1}
+.steps{display:flex;gap:4px;margin:10px 0 4px}
+.steps span{flex:1;text-align:center;font-size:10.5px;font-weight:600;color:var(--mut);padding-top:6px;border-top:4px solid var(--bd);border-radius:2px}
+.steps span.on{color:var(--ac);border-top-color:var(--ac)}
+.rate{margin-top:10px;padding:12px;border:1px dashed var(--bd);border-radius:12px;background:var(--card)}
+.stars{display:flex;gap:4px;margin-top:6px}
+.stars button{flex:1;padding:8px 0;font-size:22px;line-height:1;color:var(--mut)}
+.stars button.on{color:var(--brandtx);background:var(--brand);border-color:var(--brand)}
+.wa{display:block;text-align:center;text-decoration:none;font-weight:700;padding:11px 12px;border-radius:10px;background:#15803d;color:#fff;margin-top:10px;font-size:14px}
+button.pri{background:var(--brand);color:var(--brandtx);border-color:var(--brand)}
+.tab.on{background:var(--brand);color:var(--brandtx)}
+.seg button.on{background:var(--brand);color:var(--brandtx);border-color:var(--brand)}
+#pr:not(:empty){margin-top:14px}
+.wiz{display:flex;gap:6px;margin:4px 0 12px}
+.wiz span{flex:1;text-align:center;font-size:12px;font-weight:700;padding:8px 4px;border-radius:10px;background:var(--card);border:1px solid var(--bd);color:var(--mut)}
+.wiz span.on{background:var(--brand);color:var(--brandtx);border-color:var(--brand)}
+#ov{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#ov .in{max-width:520px;width:100%;margin:auto}
+.cd{font-size:64px;font-weight:800;letter-spacing:-.03em;text-align:center;line-height:1;color:var(--tx)}
+.bar2{height:6px;border-radius:3px;background:var(--bd);margin:12px 0 16px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--brand);transition:width 1s linear}
+.big{display:flex;gap:10px;margin-top:12px}.big button{flex:1;padding:18px 12px;font-size:17px}
+.sec{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 0}
+.sec h2{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;box-shadow:var(--sh)}
+.kl{font-size:12px;font-weight:600;color:var(--mut)}
+.kv{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:2px 0;line-height:1.15}
+.ks{font-size:12px;color:var(--mut)}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--bd);color:var(--mut);margin-left:4px}
+.chip.ok{background:var(--acbg);color:var(--ac);border-color:transparent}
+.bar3{display:block;height:5px;border-radius:3px;background:var(--bd);margin-top:6px;overflow:hidden}
+.bar3 i{display:block;height:100%;background:var(--brand);margin:0}
+details.adm{margin-top:12px;border-top:1px solid var(--bd);padding-top:10px}
+details.adm summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mut)}
+.tbl{margin-top:8px}
+.tr{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--bd);font-size:13px}
+.tr i{display:block;font-style:normal;color:var(--mut);font-size:12px}
+.td-h{color:var(--mut);font-size:12px}
+.td-v{text-align:right;font-weight:700}
+.st{display:inline-block;font-size:10.5px;font-weight:700;margin-top:2px}
+.s-concluida{color:var(--ac)}.s-pendente,.s-aceita{color:var(--wa)}.s-recusada,.s-cancelada{color:var(--rd)}
+.stars button.on{color:#1a1300;background:#f59e0b;border-color:#f59e0b}
+@media (max-width:720px){
+ .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0;z-index:20;box-shadow:0 6px 24px rgba(15,23,42,.18)}
+ .tab{flex-direction:column;gap:2px;font-size:11.5px;padding:8px 4px}
+ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+ #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+}
+/* LIQUID GLASS */
+body{background:radial-gradient(60% 50% at 12% 8%,rgba(59,130,246,.38),transparent 70%),radial-gradient(55% 45% at 92% 18%,rgba(168,85,247,.28),transparent 70%),radial-gradient(60% 50% at 70% 95%,rgba(20,184,166,.28),transparent 70%),linear-gradient(160deg,#eaf1ff,#f6f0ff 55%,#e9fbf6);background-attachment:fixed;min-height:100vh}
+:root[data-theme="dark"] body{background:radial-gradient(60% 50% at 12% 8%,rgba(59,130,246,.35),transparent 70%),radial-gradient(55% 45% at 92% 18%,rgba(168,85,247,.28),transparent 70%),radial-gradient(60% 50% at 70% 95%,rgba(20,184,166,.22),transparent 70%),linear-gradient(160deg,#080c16,#0d1020 55%,#08141a);background-attachment:fixed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:radial-gradient(60% 50% at 12% 8%,rgba(59,130,246,.35),transparent 70%),radial-gradient(55% 45% at 92% 18%,rgba(168,85,247,.28),transparent 70%),radial-gradient(60% 50% at 70% 95%,rgba(20,184,166,.22),transparent 70%),linear-gradient(160deg,#080c16,#0d1020 55%,#08141a);background-attachment:fixed}}
+:root{--gl:rgba(255,255,255,.55);--glb:rgba(255,255,255,.7);--gls:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.25),0 8px 32px rgba(31,41,90,.14)}
+:root[data-theme="dark"]{--gl:rgba(30,38,58,.5);--glb:rgba(255,255,255,.14);--gls:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.04),0 8px 32px rgba(0,0,0,.4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl:rgba(30,38,58,.5);--glb:rgba(255,255,255,.14);--gls:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.04),0 8px 32px rgba(0,0,0,.4)}}
+.card,.kpi,.tabs,.wiz span,details.adm,#ov .in,.tr{-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
+.card,.kpi{background:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.12)) ,var(--gl);border:1px solid var(--glb);box-shadow:var(--gls);border-radius:22px}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .kpi{background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),var(--gl)}
+.tabs{background:var(--gl);border:1px solid var(--glb);box-shadow:var(--gls);border-radius:26px;padding:5px}
+.wiz span{background:var(--gl);border:1px solid var(--glb);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);border-radius:14px}
+.wiz span.on{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0)),var(--brand);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 18px rgba(29,78,216,.35)}
+input,select,textarea{background:rgba(255,255,255,.45);border:1px solid var(--glb);border-radius:14px;box-shadow:inset 0 1px 3px rgba(15,23,42,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:rgba(255,255,255,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) input,:root:not([data-theme="light"]) select,:root:not([data-theme="light"]) textarea{background:rgba(255,255,255,.07)}}
+button{background:rgba(255,255,255,.4);border:1px solid var(--glb);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 8px rgba(15,23,42,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+:root[data-theme="dark"] button{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+button.pri,button.ok,button.no{backdrop-filter:none;-webkit-backdrop-filter:none}
+button.pri{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--brand);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(29,78,216,.35)}
+button.ok{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),var(--ac);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(21,128,61,.3)}
+button.no{background:rgba(255,255,255,.4)}
+#ov{background:radial-gradient(60% 50% at 15% 10%,rgba(59,130,246,.4),transparent 70%),radial-gradient(55% 45% at 90% 85%,rgba(168,85,247,.3),transparent 70%),var(--bg)}
+#ov .in{background:var(--gl);border:1px solid var(--glb);box-shadow:var(--gls);border-radius:28px;padding:20px}
+.tr{background:transparent}
+@media (max-width:719px){.tabs{box-shadow:var(--gls),0 10px 30px rgba(15,23,42,.18)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.kpi,.tabs,#ov .in{background:var(--card)}}
+/* GLASS v2: mais contraste e cor */
+:root[data-theme="dark"]{--gl:rgba(12,20,44,.62);--glb:rgba(160,190,255,.28);--mut:#c3cee2;--tx:#ffffff;--bd:rgba(160,190,255,.2);--brand:#3b82f6;--brandtx:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl:rgba(12,20,44,.62);--glb:rgba(160,190,255,.28);--mut:#c3cee2;--tx:#ffffff;--bd:rgba(160,190,255,.2);--brand:#3b82f6;--brandtx:#fff}}
+:root[data-theme="dark"] body{background:radial-gradient(65% 55% at 10% 5%,rgba(37,99,235,.75),transparent 70%),radial-gradient(60% 50% at 95% 20%,rgba(147,51,234,.6),transparent 70%),radial-gradient(65% 55% at 65% 100%,rgba(13,148,136,.55),transparent 70%),linear-gradient(160deg,#050a1c,#0a0f2c 55%,#04141c);background-attachment:fixed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:radial-gradient(65% 55% at 10% 5%,rgba(37,99,235,.75),transparent 70%),radial-gradient(60% 50% at 95% 20%,rgba(147,51,234,.6),transparent 70%),radial-gradient(65% 55% at 65% 100%,rgba(13,148,136,.55),transparent 70%),linear-gradient(160deg,#050a1c,#0a0f2c 55%,#04141c);background-attachment:fixed}}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .kpi{background:linear-gradient(135deg,rgba(120,160,255,.16),rgba(120,160,255,.02)),var(--gl)}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:rgba(6,12,30,.55);color:#fff;border-color:rgba(160,190,255,.35)}
+:root[data-theme="dark"] button{background:rgba(160,190,255,.18);color:#fff;border-color:rgba(160,190,255,.35)}
+:root[data-theme="dark"] button.pri{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),#2563eb;color:#fff}
+:root[data-theme="dark"] button.ok{color:#04210f}
+:root[data-theme="dark"] .wiz span{color:#c3cee2}
+:root[data-theme="dark"] .wiz span.on{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) .kpi{background:linear-gradient(135deg,rgba(120,160,255,.16),rgba(120,160,255,.02)),var(--gl)}:root:not([data-theme="light"]) input,:root:not([data-theme="light"]) select,:root:not([data-theme="light"]) textarea{background:rgba(6,12,30,.55);color:#fff;border-color:rgba(160,190,255,.35)}:root:not([data-theme="light"]) button{background:rgba(160,190,255,.18);color:#fff;border-color:rgba(160,190,255,.35)}:root:not([data-theme="light"]) button.pri{background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%),#2563eb;color:#fff}:root:not([data-theme="light"]) button.ok{color:#04210f}}
+/* claro: mais cor e contraste */
+:root[data-theme="light"] .card,:root[data-theme="light"] .kpi{background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.3))}
+/* visual extra: foto, animacoes */
+.av{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--glb);box-shadow:0 2px 8px rgba(0,0,0,.25);flex:none;margin-right:8px}
+.av.big{width:64px;height:64px;display:block;margin:10px auto 6px}
+.folga{display:flex;gap:8px}.folga button{margin-top:8px}
+.minhafoto{margin-top:12px;text-align:center}
+@keyframes subir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pulsa{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}50%{box-shadow:0 0 0 12px rgba(34,197,94,0)}}
+.card,.kpi{animation:subir .35s ease both}
+.vez:not(.nada){animation:pulsa 2.2s ease-in-out infinite}
+button.pri:not(:disabled):hover{filter:brightness(1.08)}
+@media (prefers-reduced-motion:reduce){.card,.kpi,.vez{animation:none!important}}
+body.motoonly .tab[data-v="passageiro"],body.motoonly .tab[data-v="painel"],body.motoonly label[for="mp"],body.motoonly #mp,body.motoonly label[for="mm"],body.motoonly #mm{display:none}
+body.motoonly .tabs{justify-content:center}
+body.motoonly .tabs{display:none!important}
+body.motoonly{padding-bottom:16px!important}
+.sosb{margin-top:8px;width:100%;background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}
+.sosban{background:rgba(220,38,38,.18);border:1px solid #dc2626;border-radius:12px;padding:10px;margin-top:8px;font-weight:600}
+.sosban a{color:inherit;text-decoration:underline}
+body.motoonly #ms button[data-a="sair"]{position:fixed!important;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:auto!important;margin:0!important;z-index:30;padding:8px 14px;border-radius:999px;font-weight:700}
+body.motoonly #vm{padding-top:36px}
+.tab[data-v="passageiro"] svg{color:#34d399}.tab[data-v="mototaxista"] svg{color:#fbbf24}.tab[data-v="painel"] svg{color:#c084fc}.tab svg{filter:drop-shadow(0 0 6px currentColor)}.tab.on svg,.tab.active svg{filter:drop-shadow(0 0 8px currentColor)}
+label[for="mp"],#mp,label[for="mm"],#mm{display:none!important}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d4ed8">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+var SB_URL="https://vcwwfgkptpzarfjgqewj.supabase.co",SB_KEY="sb_publishable_3oUQd7mRPaIn6XI8xre7qQ_h2BAQqlk",DOM="acesso.mototaxi-app.com";
+var sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"mototaxi-auth"}});
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function uuid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)}
+var subs={},chans={},timers={};
+function bump(col){clearTimeout(timers[col]);timers[col]=setTimeout(function(){(subs[col]||[]).slice().forEach(function(f){f()})},120)}
+function bumpAll(){["pontos","corridas","passageiros","config"].forEach(bump)}
+function watch(col,fn){var l=subs[col]=subs[col]||[];l.push(fn);
+  if(!chans[col]){chans[col]=sb.channel("docs-"+col).on("postgres_changes",{event:"*",schema:"public",table:"docs",filter:"col=eq."+col},function(){bump(col)}).subscribe()}
+  return function(){var i=l.indexOf(fn);if(i>=0)l.splice(i,1)}}
+setInterval(function(){Object.keys(subs).forEach(function(c){if(subs[c].length)bump(c)})},10000);
+function ck(r){if(r.error)throw r.error;return r}
+function fetchCol(col){return Promise.resolve(sb.from("docs").select("id,data").eq("col",col).limit(2000)).then(function(r){return ck(r).data||[]})}
+function query(col,o){return{
+  orderBy:function(f){return query(col,Object.assign({},o,{order:f}))},
+  limit:function(k){return query(col,Object.assign({},o,{limit:k}))},
+  onSnapshot:function(cb,eb){
+    var run=function(){fetchCol(col).then(function(rows){
+      var d=rows.slice();
+      if(o&&o.order){var f=o.order;d.sort(function(a,b){return (b.data[f]||0)-(a.data[f]||0)})}
+      if(o&&o.limit)d=d.slice(0,o.limit);
+      cb({docs:d.map(function(x){return{id:x.id,data:function(){return clone(x.data)}}})})
+    }).catch(function(e){if(eb)eb(e)})};
+    run();return watch(col,run)},
+  doc:function(id){return docRef(col,id)}
+}}
+function docRef(col,id){id=id||uuid();
+  function get(){return Promise.resolve(sb.from("docs").select("data").eq("col",col).eq("id",id).maybeSingle()).then(function(r){ck(r);var d=r.data&&r.data.data;return{exists:!!r.data,id:id,data:function(){return d?clone(d):undefined}}})}
+  return{id:id,get:get,
+    set:function(d){return Promise.resolve(sb.from("docs").upsert({col:col,id:id,data:clone(d)})).then(function(r){ck(r);bump(col);if(col==="corridas"&&d&&d.status==="pendente"&&A.perfil&&A.perfil.papel==="passageiro")avisa(id)})},
+    update:function(p){return Promise.resolve(sb.from("docs").select("data").eq("col",col).eq("id",id).maybeSingle()).then(function(r){ck(r);if(!r.data)throw new Error("nf");var m=Object.assign({},r.data.data,clone(p));return Promise.resolve(sb.from("docs").update({data:m}).eq("col",col).eq("id",id).select("id"))}).then(function(r){ck(r);if(!r.data||!r.data.length)throw new Error("Sem permissão para essa alteração.");bump(col);if(col==="corridas"&&p&&(p.status||p.etapa)&&A.perfil&&A.perfil.papel==="mototaxista")avisa(id);if(col==="corridas"&&p&&p.status==="cancelada"&&A.perfil&&A.perfil.papel==="passageiro")avisa(id)})},
+    delete:function(){return Promise.resolve(sb.from("docs").delete().eq("col",col).eq("id",id)).then(function(r){ck(r);bump(col)})},
+    onSnapshot:function(cb,eb){var run=function(){get().then(cb).catch(function(e){if(eb)eb(e)})};run();return watch(col,run)}}}
+var db={collection:function(n){return query(n,{})}};
+
+/* ---- contas reais (Supabase Auth) ---- */
+function avisa(id){try{window.__auth.call("avisar",{corrida:id}).catch(function(){})}catch(e){}}
+var A={perfil:null,uid:null,token:null,setupKey:"",emailAdmin:"admin@"+DOM,listeners:[]};
+var mk=location.search.match(/[?&]setup=([A-Za-z0-9]+)/);A.setupKey=mk?mk[1]:"";
+A.emailPass=function(tel){return "p."+String(tel).replace(/\D/g,"")+"@"+DOM};
+A.emailMoto=function(tel){return "m."+String(tel).replace(/\D/g,"")+"@"+DOM};
+function emit(){A.listeners.slice().forEach(function(f){try{f()}catch(e){}})}
+function loadPerfil(){
+  return sb.auth.getSession().then(function(r){
+    var s=r.data&&r.data.session;
+    if(!s){A.perfil=null;A.uid=null;A.token=null;return}
+    A.uid=s.user.id;A.token=s.access_token;
+    return Promise.resolve(sb.from("perfis").select("papel,nome,tel,ponto,moto_id").eq("user_id",A.uid).maybeSingle()).then(function(p){A.perfil=p.data||null})
+  }).catch(function(){A.perfil=null}).then(function(){bumpAll();emit()})
+}
+A.ready=loadPerfil();
+sb.auth.onAuthStateChange(function(ev){if(ev==="TOKEN_REFRESHED"){sb.auth.getSession().then(function(r){if(r.data&&r.data.session)A.token=r.data.session.access_token})}});
+A.onChange=function(f){A.listeners.push(f)};
+A.signIn=function(email,senha){
+  return sb.auth.signInWithPassword({email:email,password:senha}).then(function(r){
+    if(r.error)throw new Error("Telefone ou senha incorretos.");
+    return loadPerfil()
+  }).then(function(){if(!A.perfil)throw new Error("Esta conta não tem acesso ao sistema.")})
+};
+A.signOut=function(){return A.pushSair().then(function(){return sb.auth.signOut()}).then(loadPerfil)};
+var VAPID="BOfW-ZLdl9i1paCR4kM-Egr0zfup1R04fQFJxNfL4yJV2yZsKCaTF67K7csbrAPdHWuKsHgGn6IexwCY3I9wSTg";
+function b64(u){var p="=".repeat((4-u.length%4)%4),b=(u+p).replace(/-/g,"+").replace(/_/g,"/"),r=atob(b),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+A.pushOk=function(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window};
+function pushSub(){return navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready}).then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)})})}).then(function(sub){var j=sub.toJSON();return Promise.resolve(sb.from("push_subs").upsert({endpoint:j.endpoint,user_id:A.uid,p256dh:j.keys.p256dh,auth:j.keys.auth})).then(ck)})}
+A.pushAtivar=function(){return Notification.requestPermission().then(function(p){if(p!=="granted")throw new Error("Permissão negada. Libere as notificações nas configurações do navegador.");return pushSub()})};
+A.pushSair=function(){try{if(!A.pushOk()||!A.uid)return Promise.resolve();return navigator.serviceWorker.getRegistration().then(function(reg){return reg&&reg.pushManager.getSubscription()}).then(function(sub){if(!sub)return;return Promise.resolve(sb.from("push_subs").delete().eq("endpoint",sub.endpoint)).then(function(){return sub.unsubscribe()})}).catch(function(){})}catch(e){return Promise.resolve()}};
+var pb=null;
+function pushBanner(){
+  var ok=A.perfil&&(A.perfil.papel==="passageiro"||A.perfil.papel==="mototaxista")&&A.pushOk();
+  if(!ok){if(pb){pb.remove();pb=null}return}
+  if(Notification.permission==="granted"){pushSub().catch(function(){});if(pb){pb.remove();pb=null}return}
+  if(Notification.permission==="denied"){if(pb){pb.remove();pb=null}return}
+  if(pb)return;
+  pb=document.createElement("button");pb.type="button";
+  pb.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:99999;background:#1d4ed8;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:90vw";
+  pb.textContent="🔔 Ativar avisos de corrida";
+  pb.onclick=function(){A.pushAtivar().then(function(){pushBanner()}).catch(function(e){pb.textContent=e.message||"Não consegui ativar.";setTimeout(function(){if(pb){pb.remove();pb=null}},5000)})};
+  document.body.appendChild(pb)}
+A.onChange(function(){try{pushBanner()}catch(e){}});
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if(ios&&!window.navigator.standalone){A.pushOk=function(){return false}}
+A.call=function(acao,body){
+  return fetch(SB_URL+"/functions/v1/acesso",{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY,"Authorization":"Bearer "+(A.token||SB_KEY)},body:JSON.stringify(Object.assign({acao:acao},body))})
+   .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.erro||"Erro de conexão. Tente de novo.");return j})},function(){throw new Error("Sem conexão com o servidor.")})
+};
+window.__auth=A;
+var user={canEdit:function(){return A.ready.then(function(){return !!A.setupKey})},
+  id:function(){return A.ready.then(function(){if(A.uid)return A.uid;try{var v=localStorage.getItem("uid");if(!v){v=uuid();localStorage.setItem("uid",v)}return v}catch(e){return uuid()}})}};
+var dls={save:function(r){return new Promise(function(res,rej){try{var b=new Blob([r.data],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=r.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},3000);res({status:"saved"})}catch(e){rej({code:"unavailable"})}})}};
+window.claude={use:function(n){return Promise.resolve(n==="db"?db:n==="user"?user:n==="downloads"?dls:null)}};
+})();
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo" id="lg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="16.5" r="3.3"/><circle cx="18.5" cy="16.5" r="3.3"/><path d="M5.5 16.5 9 9h5l3.5 7.5M14 9l-1.5-3H10M14 9h3.2l1.3 7.5"/></svg></span><div><h1 id="bt">Mototáxi de Xinguara</h1><p class="sub" id="st">Carregando…</p></div></div>
+  <div class="tabs">
+    <button class="tab" data-v="passageiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Passageiro</span></button>
+    <button class="tab" data-v="mototaxista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg><span>Mototaxista</span></button>
+    <button class="tab" data-v="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Painel</span></button>
+  </div>
+  <div class="bar" id="bar">
+    <input id="q" placeholder="Buscar bairro ou mototaxista…" aria-label="Buscar">
+    <span id="admin" style="display:none;gap:8px;flex-wrap:wrap">
+      <input id="np" placeholder="Novo ponto (bairro)">
+      <button class="pri" id="bnp">+ Ponto</button>
+    </span>
+    <span id="brand" style="display:none;gap:8px;flex-wrap:wrap;align-items:center">
+      <input id="bn" placeholder="Nome da marca" maxlength="40" style="max-width:200px">
+      <input id="bc" type="color" value="#1d4ed8" aria-label="Cor principal" style="width:48px;min-width:0;flex:none;padding:2px;height:42px">
+      <input id="bl" type="file" accept="image/*" aria-label="Logo" style="max-width:210px">
+      <button id="bsv">Salvar marca</button>
+      <input id="cc" placeholder="Cupom (ex.: BEMVINDO10)" maxlength="20" style="max-width:210px"><select id="ct" style="max-width:90px"><option value="pct">%</option><option value="val">R$</option></select><input id="cv" inputmode="decimal" placeholder="Desconto" style="max-width:100px"><button id="csv">Salvar cupom</button>
+      <span id="cl" class="sub" style="flex-basis:100%"></span><input id="rpt" placeholder="Telefone do passageiro" inputmode="numeric" style="max-width:200px"><input id="rps" type="password" placeholder="Nova senha (mín. 6)" autocomplete="off" style="max-width:190px"><button id="rpb">Redefinir senha do passageiro</button>
+    </span>
+    <span id="alogin" style="display:none;gap:8px;flex-wrap:wrap">
+      <input id="ap" type="password" placeholder="Senha do admin" autocomplete="off" style="max-width:190px">
+      <button class="pri" id="bap">Entrar como admin</button>
+    </span>
+    <button id="bsa" style="display:none">Sair do admin</button>
+    <button id="bfp" style="display:none">Redefinir senha do admin (dono)</button>
+    <p class="sub" id="amsg" style="width:100%;margin:2px 0 0"></p>
+  </div>
+</header>
+
+<main id="g"></main>
+
+<div class="wrap" id="vp" hidden>
+  <div class="card" id="pauth">
+    <h3 id="pat">Entrar como passageiro</h3>
+    <label for="al">Telefone (com DDD)</label><input id="al" type="tel" inputmode="numeric" autocomplete="tel">
+    <label for="ah">Senha (mínimo 6 caracteres)</label><input id="ah" type="password" autocomplete="current-password">
+    <div id="anw" hidden><label for="an">Seu nome</label><input id="an" autocomplete="name"></div>
+    <button class="pri act" id="ab">Entrar</button>
+    <button class="act" id="as" type="button">Não tenho conta — Cadastrar</button>
+  </div>
+  <div id="pbook" hidden>
+  <div class="top" style="margin-bottom:10px"><span class="sub" id="pwho"></span><button class="sm" id="psa">Sair</button></div>
+  <div class="wiz" id="wz"><span>1 · Moto</span><span>2 · Trajeto</span><span>3 · Pagamento</span></div>
+  <div class="card" id="s1">
+    <h3>Escolha seu mototaxista</h3>
+    <label for="pp">Seu bairro / ponto</label>
+    <select id="pp"></select>
+    <label>Escolha o mototaxista (o primeiro é o da vez)</label>
+    <ol id="pq"></ol>
+    <button class="pri act" data-a="pnext">Continuar</button>
+  </div>
+  <div class="card" id="s2" hidden>
+    <h3>Seu trajeto</h3>
+    <div hidden><input id="pn" autocomplete="name"><input id="pt" type="tel" autocomplete="tel"></div>
+    <label for="po">Onde você está?</label><button id="pg" type="button" class="act" style="margin:0 0 8px">Usar minha localização</button><div class="sub" id="pgs" style="margin-bottom:8px"></div><input id="po" placeholder="Referência ou endereço (opcional com localização)">
+    <label for="pd">Para onde vai?</label><input id="pd" placeholder="Destino">
+    <div class="row2"><button data-a="pback">Voltar</button><button class="pri" data-a="pnext">Continuar</button></div>
+  </div>
+  <div class="card" id="s3" hidden>
+    <h3>Pagamento</h3><div id="psum" class="rate" style="margin:6px 0 10px"></div>
+    <label for="pcu">Cupom de desconto (opcional)</label><input id="pcu" placeholder="Ex.: BEMVINDO10" autocapitalize="characters" maxlength="20" autocomplete="off">
+    <label for="pem">Contato de emergência para o SOS (WhatsApp com DDD, opcional)</label><input id="pem" type="tel" inputmode="numeric" placeholder="Ex.: 11999998888">
+    <label>Forma de pagamento</label><div class="seg pf" id="pf"><button type="button" class="sm on" data-f="pix">PIX</button><button type="button" class="sm" data-f="dinheiro">Dinheiro</button></div>
+    <button class="pri act" id="pc" disabled>Escolha uma moto</button><button class="act" data-a="pback" style="margin-top:8px">Voltar</button>
+  </div>
+  <div id="pr"></div>
+  <div id="ph"></div>
+  </div>
+</div>
+
+<div class="wrap" id="vm" hidden>
+  <div id="ov" hidden></div>
+  <div class="card">
+    <h3>Sou mototaxista</h3>
+    <label for="mp">Meu ponto</label><select id="mp"></select>
+    <label for="mm">Meu nome</label><select id="mm"></select>
+    <div id="ms"></div>
+  </div>
+  <div id="mr"></div>
+</div>
+
+<footer class="foot">Atualização em tempo real · Mototáxi de Xinguara</footer>
+<div id="toast"></div>
+<script>
+(function(){
+var pontos=[],corridas=[],db=null,isAdm=false,filtro="",carregou=false,pid="anon",view="painel";
+var sel={mid:null},dism={},sig={pp:"",mp:"",mm:""},lastPend=0;
+function $(i){return document.getElementById(i)}
+var mem={};
+function ls(k,v){if(v===undefined){try{var r=localStorage.getItem(k);if(r!==null)return r}catch(e){}return mem[k]||""}mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none"},3200)}
+function slug(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||("p"+Date.now())}
+function mid(x){return x.id||slug(x.n)}
+function livre(x){return !x.p&&!x.o&&!x.bl}
+function vezIdx(p){var f=p.fila||[];for(var i=0;i<f.length;i++)if(livre(f[i]))return i;return -1}
+function get(id){for(var i=0;i<pontos.length;i++)if(pontos[i].id===id)return pontos[i]}
+function clone(f){return (f||[]).map(function(x){return Object.assign({},x)})}
+function idxMoto(f,k){for(var i=0;i<f.length;i++)if(mid(f[i])===k)return i;return -1}
+function hpin(pi,k,pin){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(pi+":"+k+":"+pin)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")})}
+function unl(){try{return JSON.parse(ls("unl")||"{}")}catch(e){return {}}}
+function isUnl(pi,k,x){var pf=window.__auth&&__auth.perfil;return !!x&&!!pf&&pf.papel==="mototaxista"&&pf.ponto===pi&&pf.moto_id===k}
+function err(e){toast(e&&e.code==="not_granted"?"Você não tem permissão para fazer isso.":"Não consegui salvar. Tente de novo.")}
+function salvar(id,patch){
+  if(!db){toast("Sem conexão com o banco.");return Promise.resolve()}
+  return db.collection("pontos").doc(id).update(patch).catch(err)
+}
+function upCorrida(id,patch){patch.atualizada=Date.now();return db.collection("corridas").doc(id).update(patch)}
+function setMoto(pontoId,k,fn){var p=get(pontoId);if(!p)return Promise.resolve();var f=clone(p.fila),i=idxMoto(f,k);if(i<0)return Promise.resolve();fn(f,i);return salvar(pontoId,{fila:f})}
+function fillSel(el,key,items,pref){
+  var s=items.map(function(o){return o[0]+"|"+o[1]}).join(";");
+  if(sig[key]===s)return;sig[key]=s;
+  var cur=el.value||ls(pref);
+  el.innerHTML=items.map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>'}).join("");
+  if(cur&&items.some(function(o){return o[0]===cur}))el.value=cur
+}
+
+/* ---------- PAINEL ---------- */
+function renderPainel(){
+  var g=$("g");
+  if(document.activeElement&&g.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
+  var f=filtro.toLowerCase(),html=isAdm?('<div class="sec"><h2>Visão geral</h2>'+perBtns()+'</div>'+sosAlertas()+kpis()+resumo()+relCard()+recentes()):"";
+  var lista=pontos.filter(function(p){
+    if(!f)return true;
+    if((p.nome||"").toLowerCase().indexOf(f)>-1)return true;
+    return p.fila.some(function(m){return (m.n||"").toLowerCase().indexOf(f)>-1})
+  });
+  if(lista.length)html+='<div class="sec"><h2>Pontos e filas</h2></div>';
+  lista.forEach(function(p){
+    var fila=p.fila,vi=vezIdx(p),m=vi>-1?fila[vi]:null;
+    html+='<section class="card" data-id="'+esc(p.id)+'"><div class="top"><h2>'+esc(p.nome)+'</h2><span class="sub">'+chips(fila)+'</span></div>';
+    html+=m?'<div class="vez"><small>NA VEZ AGORA</small><b>'+esc(m.n)+'</b><span>'+esc(m.m||"")+'</span></div>'
+           :'<div class="vez nada"><small>SEM MOTO DISPONÍVEL</small><b>—</b></div>';
+    html+='<button class="pri act" data-a="rot"'+(m?'':' disabled')+'>✓ Saiu em corrida → vai pro fim da fila</button><ol>';
+    var pos=0;
+    fila.forEach(function(x,i){
+      if(livre(x))pos++;
+      html+='<li class="'+(i===vi?'cur ':'')+(livre(x)?'':'p')+'"><span class="n">'+(x.o||x.p?'–':pos)+'</span><span class="nm">'+esc(x.n)+'<i>'+esc(x.m||"")+(notaTxt(p.id,x)?' · '+notaTxt(p.id,x):'')+(x.o?' · em corrida':x.p?' · em pausa':'')+(isAdm?(x.h?' · com PIN':' · sem PIN')+(x.pix?'':' · sem PIX')+gTxt(p.id,x):'')+'</i></span>'
+        +(x.o?'<button class="sm" data-a="lb" data-i="'+i+'">Liberar</button>':'<button class="sm" data-a="pz" data-i="'+i+'">'+(x.p?'Voltar':'Pausar')+'</button>')+'<button class="sm" data-a="bl" data-i="'+i+'">'+(x.bl?'Desbloquear':'Bloquear')+'</button>'
+        +(isAdm?'<button class="sm rd" data-a="rm" data-i="'+i+'">✕</button>':'')+'</li>';
+    });
+    html+='</ol>';
+    if(isAdm)html+='<details class="adm"'+(openDet[p.id]?' open':'')+'><summary>Gerenciar ponto</summary><div class="add"><input data-f="n" placeholder="Nome"><input data-f="m" placeholder="Moto / placa"><input data-f="lg" placeholder="Telefone de acesso" inputmode="numeric"><input data-f="pn" placeholder="Senha (mín. 6)" autocomplete="off"><button class="sm" data-a="add">+ Moto</button></div>'+(fila.length?'<div class="add"><select data-f="s">'+fila.map(function(x){return '<option value="'+esc(mid(x))+'">'+esc(x.n)+'</option>'}).join("")+'</select><input data-f="lgs" placeholder="Telefone de acesso" inputmode="numeric"><input data-f="pin" placeholder="Nova senha (mín. 6)" autocomplete="off"><button class="sm" data-a="spin">Definir senha</button></div>':'')+'<div class="add"><button class="sm rd" data-a="dp">Excluir ponto</button></div></details>';
+    html+='</section>';
+  });
+  if(!lista.length)html='<div class="vazio">'+(carregou?(pontos.length?'Nada encontrado.':(isAdm?'Nenhum ponto ainda. Crie o primeiro acima.':'Nenhum ponto cadastrado ainda.')):'Carregando…')+'</div>';
+  g.innerHTML=html;
+}
+$("g").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;
+  if(b.getAttribute("data-a")==="per"){per=b.getAttribute("data-p");renderPainel();return}
+  if(b.getAttribute("data-a")==="sosok"){upCorrida(b.getAttribute("data-c"),{sosOk:true}).catch(err);return}
+  if(b.getAttribute("data-a")==="csv"){baixaRel();return}
+  var c=b.closest(".card"),id=c.getAttribute("data-id"),p=get(id);if(!p)return;
+  var a=b.getAttribute("data-a"),fila=clone(p.fila),i=+b.getAttribute("data-i");
+  if(a==="rot"){var v=vezIdx(p);if(v<0)return;fila.push(fila.splice(v,1)[0]);salvar(id,{fila:fila})}
+  else if(a==="bl"){fila[i].bl=!fila[i].bl;salvar(id,{fila:fila}).then(function(){toast(fila[i].bl?"Mototaxista bloqueado.":"Mototaxista desbloqueado.")})}
+  else if(a==="pz"){fila[i].p=!fila[i].p;salvar(id,{fila:fila})}
+  else if(a==="lb"){fila[i].o=false;salvar(id,{fila:fila})}
+  else if(a==="rm"){var rmx=fila[i];fila.splice(i,1);salvar(id,{fila:fila});if(rmx&&rmx.lg)window.__auth.call("moto_remover",{tel:rmx.lg,ponto:id,moto:mid(rmx)}).catch(function(){})}
+  else if(a==="add"){
+    var n=c.querySelector('[data-f="n"]').value.trim(),m=c.querySelector('[data-f="m"]').value.trim();
+    var pn=c.querySelector('[data-f="pn"]').value.trim(),lg=digits(c.querySelector('[data-f="lg"]').value);
+    if(!n){toast("Digite o nome do mototaxista.");return}
+    if(lg.length<10||lg.length>13){toast("Digite o telefone de acesso com DDD.");return}
+    if(pn.length<6){toast("A senha precisa ter pelo menos 6 caracteres.");return}
+    var k=slug(n),base=k,j=2;while(idxMoto(fila,k)>-1)k=base+"-"+(j++);
+    window.__auth.call("moto_senha",{ponto:id,moto:k,tel:lg,senha:pn,nome:n}).then(function(){fila.push({id:k,n:n,m:m,p:false,o:false,lg:lg});return salvar(id,{fila:fila})}).then(function(){toast("Mototaxista cadastrado com acesso.")}).catch(function(e){toast(e.message)})
+  }else if(a==="spin"){
+    var sk=c.querySelector('[data-f="s"]').value,np=c.querySelector('[data-f="pin"]').value.trim(),lg2=digits(c.querySelector('[data-f="lgs"]').value);
+    if(lg2.length<10||lg2.length>13){toast("Digite o telefone de acesso com DDD.");return}
+    if(np.length<6){toast("A senha precisa ter pelo menos 6 caracteres.");return}
+    var si=idxMoto(fila,sk);if(si<0)return;
+    window.__auth.call("moto_senha",{ponto:id,moto:sk,tel:lg2,senha:np,nome:fila[si].n}).then(function(){fila[si].lg=lg2;return salvar(id,{fila:fila})}).then(function(){toast("Senha definida para "+fila[si].n)}).catch(function(e){toast(e.message)})
+  }else if(a==="dp"){
+    if(b.getAttribute("data-s")!=="1"){b.setAttribute("data-s","1");b.textContent="Toque de novo para confirmar";return}
+    db.collection("pontos").doc(id).delete().catch(function(){toast("Não consegui excluir.")})
+  }
+});
+$("q").addEventListener("input",function(e){filtro=e.target.value;renderPainel()});
+$("bnp").addEventListener("click",function(){
+  var inp=$("np"),nome=inp.value.trim();if(!nome||!db)return;
+  db.collection("pontos").doc(slug(nome)).set({nome:nome,ordem:Date.now(),fila:[]}).then(function(){inp.value=""}).catch(function(){toast("Não consegui criar o ponto.")})
+});
+
+/* ---------- PASSAGEIRO ---------- */
+function minha(){return corridas.filter(function(c){return c.pid===pid&&!dism[c.id]}).sort(function(a,b){return b.criada-a.criada})[0]}
+function renderPass(){
+  fillSel($("pp"),"pp",pontos.map(function(p){return [p.id,p.nome]}),"pp");
+  var p=get($("pp").value),h="",c=minha();
+  var ativa=c&&(c.status==="pendente"||c.status==="aceita");
+  if(!p)h='<li class="sub">Nenhum ponto disponível.</li>';
+  else{
+    var vi=vezIdx(p),pos=0,ok=false;
+    p.fila.forEach(function(x){if(livre(x)&&mid(x)===sel.mid)ok=true});
+    if(!ok)sel.mid=vi>-1?mid(p.fila[vi]):null;
+    p.fila.forEach(function(x,i){
+      var k=mid(x);
+      if(!livre(x)){h+='<li class="p"><span class="n">–</span><span class="nm">'+esc(x.n)+'<i>'+(x.o?'em corrida':'em pausa')+'</i></span></li>';return}
+      pos++;
+      h+='<li class="'+(sel.mid===k?'cur':'')+'"><span class="n">'+pos+'</span>'+(x.ft?'<img class="av" alt="" src="'+esc(x.ft)+'">':'')+'<span class="nm">'+esc(x.n)+'<i>'+esc(x.m||"")+(notaTxt(p.id,x)?' · '+notaTxt(p.id,x):'')+'</i></span>'+(x.pix?'<span class="tag">PIX</span>':'')+(i===vi?'<span class="tag">NA VEZ</span>':'')
+        +'<button class="sm" data-a="pick" data-k="'+esc(k)+'">'+(sel.mid===k?'Escolhido ✓':'Escolher')+'</button></li>';
+    });
+    if(!p.fila.length)h='<li class="sub">Nenhuma moto neste ponto.</li>';
+  }
+  $("pq").innerHTML=h;
+  var m=p&&sel.mid&&p.fila[idxMoto(p.fila,sel.mid)];
+  $("pc").disabled=!m||ativa;
+  $("pc").textContent=ativa?"Você já tem uma corrida em andamento":m?"Chamar "+m.n:"Escolha uma moto";
+  var r="";
+  if(c){
+    var t={pendente:["","Aguardando "+c.motoNome+" responder…"],aceita:["",c.etapa==="caminho"?c.motoNome+" está a caminho.":c.etapa==="chegou"?c.motoNome+" chegou! Encontre-o.":c.etapa==="corrida"?"Corrida em andamento com "+c.motoNome+".":c.motoNome+" aceitou! Ele vai sair em direção a você."],recusada:["",c.expirada?c.motoNome+" não respondeu a tempo. Escolha outra moto.":c.motoNome+" recusou. Escolha outra moto."],concluida:["","Corrida concluída. Obrigado!"],cancelada:["","Corrida cancelada."]}[c.status]||["",c.status];
+    r='<div class="ride'+(c.status==="pendente"?' pend':'')+'"><b>'+t[0]+' '+esc(t[1])+'</b><div class="sub">'+esc(c.origem)+' → '+esc(c.destino)+(c.moto?' · '+esc(c.moto):'')+(c.forma?' · Pagamento: '+(c.forma==="dinheiro"?"dinheiro":"PIX"):'')+'</div>'+(c.status==="aceita"||c.status==="concluida"?stepsHtml(c):'')+(c.status==="aceita"?waLink(c.motoTel,"Olá "+c.motoNome+", sou "+c.nome+". Chamei você pelo Mototáxi de Xinguara. Estou em: "+c.origem+(c.lat!=null&&c.lng!=null?" - https://www.google.com/maps?q="+c.lat+","+c.lng:"")):'')+pagto(c)+rateHtml(c)+(ativa&&c.lat!=null?'<div class="sub" style="margin-top:6px">Sua localização está sendo compartilhada ao vivo com o mototaxista até a corrida terminar.</div>':'')+'<div class="row">'
+      +(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+' ('+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto) aplicado.</div>':'')
+      +(c.sos?'<div class="sosban">SOS enviado. Se estiver em perigo, ligue <a href="tel:190">190</a>.</div>':'')
+      +(c.status==="aceita"?'<button class="no sosb" data-a="sos" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"SOS · pedir ajuda")+'</button>':'')
+      +(ativa?'<select id="cm" aria-label="Motivo do cancelamento" style="margin-top:8px">'+["Mudei de ideia","Demorou muito","Moto não chegou","Outro motivo"].map(function(m){return '<option'+(cmV===m?' selected':'')+'>'+m+'</option>'}).join("")+'</select><button class="no" data-a="cx" data-c="'+esc(c.id)+'">Cancelar</button>':'<button data-a="nova" data-c="'+esc(c.id)+'">Fechar</button>')+'</div></div>';
+  }
+  if(!(document.activeElement&&(document.activeElement.id==="rc"||document.activeElement.id==="cm")))$("pr").innerHTML=r;
+  renderHist();
+  notif(c);wizSync(c,p);
+}
+$("pp").addEventListener("change",function(){ls("pp",$("pp").value);sel.mid=null;renderPass()});
+$("pem").value=ls("pem")||"";$("pem").addEventListener("change",function(){ls("pem",digits($("pem").value))});
+function sosEnviar(c,quem){
+  upCorrida(c.id,{sos:true,sosAt:Date.now(),sosPor:quem});
+  var loc1=c.lat!=null&&c.lng!=null?" Local: https://www.google.com/maps?q="+c.lat+","+c.lng:"";
+  var msg=quem==="moto"?"SOS! Preciso de ajuda. Sou o mototaxista "+c.motoNome+" ("+(c.moto||"")+") do ponto "+c.pontoNome+", com o passageiro "+c.nome+"."+loc1:"SOS! Preciso de ajuda. Estou em uma corrida de mototáxi com "+c.motoNome+" ("+(c.moto||"")+"), ponto "+c.pontoNome+"."+loc1;
+  var n=quem==="moto"?"":waNum(ls("pem"));
+  try{window.open("https://wa.me/"+n+"?text="+encodeURIComponent(msg),"_blank")}catch(e){}
+  toast("SOS enviado. Se estiver em perigo, ligue 190.")
+}
+function descVal(c,vv){var b=vv;if(c.cupom){b=c.cupom.t==="pct"?vv*(1-c.cupom.v/100):vv-c.cupom.v;if(b<0)b=0}return Math.round(b*100)/100}
+$("vp").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;var a=b.getAttribute("data-a");
+  if(a==="sos"){var cid=b.getAttribute("data-c");if(sosArm!==cid){sosArm=cid;renderPass();setTimeout(function(){if(sosArm===cid){sosArm=null;renderPass()}},5000);return}sosArm=null;var cc=corridas.filter(function(z){return z.id===cid})[0];if(cc)sosEnviar(cc,"pass");return}
+  if(a==="rep"){var r0=corridas.filter(function(z){return z.id===b.getAttribute("data-c")})[0];if(r0){$("pd").value=r0.destino||"";if(!loc)$("po").value=r0.origem||"";toast("Destino preenchido. Escolha a moto e toque em Continuar.")}return}
+  if(a==="cpix"||a==="ckey"){copiar(b.getAttribute("data-t"))}
+  else if(a==="pnext"){
+    if(pstep===1&&!sel.mid){toast("Escolha um mototaxista.");return}
+    if(pstep===2&&((!$("po").value.trim()&&!loc)||!$("pd").value.trim())){toast("Informe onde você está (ou use a localização) e o destino.");return}
+    pstep=Math.min(3,pstep+1);renderPass()
+  }
+  else if(a==="pback"){pstep=Math.max(1,pstep-1);renderPass()}
+  else if(a==="star"){rating=+b.getAttribute("data-n");renderPass()}
+  else if(a==="rate"){
+    var cr=corridas.filter(function(x){return x.id===b.getAttribute("data-c")})[0];if(!cr||!(rating>=1&&rating<=5))return;
+    var cm=String(rcTxt||"").trim().slice(0,140);
+    upCorrida(cr.id,{nota:rating,comentario:cm}).then(function(){rating=0;rcTxt="";toast("Obrigado pela avaliação!");if(cr.forma!=="pix"||cr.recebido||cr.pago){dism[cr.id]=true;renderPass()}}).catch(err)
+  }
+  else if(a==="pick"){sel.mid=b.getAttribute("data-k");renderPass()}
+  else if(a==="nova"){dism[b.getAttribute("data-c")]=true;renderPass()}
+  else if(a==="cx"){
+    var c=corridas.filter(function(x){return x.id===b.getAttribute("data-c")})[0];if(!c)return;
+    upCorrida(c.id,{status:"cancelada",motivo:cmV||"Mudei de ideia"}).then(function(){if(c.status==="aceita"&&!(window.__auth&&__auth.perfil&&__auth.perfil.papel==="passageiro"))return setMoto(c.ponto,c.mid,function(f,i){f[i].o=false})}).catch(err)
+  }
+});
+var forma="pix";
+$("pf").addEventListener("click",function(e){var b=e.target.closest("button[data-f]");if(!b)return;forma=b.getAttribute("data-f");Array.prototype.forEach.call($("pf").children,function(x){x.classList.toggle("on",x===b)})});
+var loc=null;
+$("pg").addEventListener("click",function(){
+  var s=$("pgs");
+  if(!navigator.geolocation){s.textContent="Seu aparelho não permite localização. Digite o endereço.";return}
+  s.textContent="Buscando sua localização…";
+  navigator.geolocation.getCurrentPosition(function(r){
+    loc={lat:+r.coords.latitude.toFixed(6),lng:+r.coords.longitude.toFixed(6)};
+    s.innerHTML='Localização captada (precisão ~'+Math.round(r.coords.accuracy)+' m). <a href="https://www.google.com/maps?q='+loc.lat+','+loc.lng+'" target="_blank" rel="noopener">Conferir no mapa</a>'
+  },function(e){loc=null;s.textContent=e&&e.code===1?"Localização bloqueada. Permita o acesso no navegador ou digite o endereço.":"Não consegui pegar a localização. Digite o endereço."},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})
+});
+$("pc").addEventListener("click",function(){
+  var p=get($("pp").value);if(!p||!db||!sel.mid)return;
+  var x=p.fila[idxMoto(p.fila,sel.mid)];if(!x||!livre(x)){toast("Essa moto não está mais disponível.");return}
+  var n=$("pn").value.trim(),o=$("po").value.trim(),d=$("pd").value.trim();
+  if(!n||(!o&&!loc)||!d){toast("Preencha seu nome, o destino e compartilhe sua localização ou digite onde está.");return}
+  ls("pn",n);ls("pt",$("pt").value.trim());
+  var cu=($("pcu").value||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,""),cp=null;
+  if(cu){cp=(cupons.l||[]).filter(function(z){return z.c===cu})[0];if(!cp){toast("Cupom inválido.");return}}
+  ls("pem",digits($("pem").value));
+  $("pc").disabled=true;
+  db.collection("corridas").doc().set({pid:pid,ponto:p.id,pontoNome:p.nome,mid:sel.mid,motoNome:x.n,moto:x.m||"",motoTel:x.tel||"",nome:n,tel:$("pt").value.trim(),origem:o||"Localização compartilhada",lat:loc?loc.lat:null,lng:loc?loc.lng:null,destino:d,forma:forma,cupom:cp?{c:cp.c,t:cp.t,v:cp.v}:null,status:"pendente",criada:Date.now()})
+    .then(function(){loc=null;pstep=1;$("pgs").textContent="";toast("Chamado enviado para "+x.n)}).catch(err)
+});
+
+/* ---------- LOCALIZACAO AO VIVO ---------- */
+var watchId=null,watchCid=null,lastW={t:0,lat:0,lng:0},myPos=null,mWatch=null,lastMR=0;
+function dist(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
+function fmtD(m){return m<1000?(Math.round(m/10)*10)+" m":(m/1000).toFixed(1)+" km"}
+function track(){
+  var c=minha(),on=c&&c.lat!=null&&(c.status==="pendente"||c.status==="aceita");
+  if(!on){if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;watchCid=null}return}
+  if(!navigator.geolocation||(watchId!==null&&watchCid===c.id))return;
+  if(watchId!==null)navigator.geolocation.clearWatch(watchId);
+  watchCid=c.id;lastW={t:Date.now(),lat:c.lat,lng:c.lng};
+  watchId=navigator.geolocation.watchPosition(function(r){
+    var la=+r.coords.latitude.toFixed(6),ln=+r.coords.longitude.toFixed(6),n=Date.now();
+    if(n-lastW.t<15000||dist(lastW.lat,lastW.lng,la,ln)<20)return;
+    lastW={t:n,lat:la,lng:ln};
+    upCorrida(watchCid,{lat:la,lng:ln,locAt:n}).catch(function(){})
+  },function(){},{enableHighAccuracy:true,maximumAge:10000})
+}
+function distTxt(c){
+  var s="";
+  if(myPos)s+="a cerca de "+fmtD(dist(myPos.lat,myPos.lng,+c.lat,+c.lng))+" de você";
+  if(c.locAt){var mi=Math.max(0,Math.round((Date.now()-c.locAt)/60000));s+=(s?" · ":"")+"localização "+(mi<1?"atualizada agora":"de "+mi+" min atrás")}
+  return s?'<p class="sub" style="margin:4px 0 0">'+s+'</p>':""
+}
+function trackMoto(on){
+  if(!on){if(mWatch!==null){navigator.geolocation.clearWatch(mWatch);mWatch=null}return}
+  if(mWatch!==null||!navigator.geolocation)return;
+  mWatch=navigator.geolocation.watchPosition(function(r){
+    var p={lat:r.coords.latitude,lng:r.coords.longitude},n=Date.now();
+    if(myPos&&(n-lastMR<10000||dist(myPos.lat,myPos.lng,p.lat,p.lng)<30))return;
+    myPos=p;lastMR=n;if(view==="mototaxista")renderMoto()
+  },function(){},{enableHighAccuracy:true,maximumAge:10000})
+}
+
+/* ---------- MOTOTAXISTA ---------- */
+function renderMoto(){
+  fillSel($("mp"),"mp",pontos.map(function(p){return [p.id,p.nome]}),"mp");
+  var pfm=window.__auth&&__auth.perfil;if(pfm&&pfm.papel!=="mototaxista")pfm=null;
+  if(pfm&&Array.prototype.some.call($("mp").options,function(o){return o.value===pfm.ponto}))$("mp").value=pfm.ponto;
+  var p=get($("mp").value);
+  fillSel($("mm"),"mm",p?p.fila.map(function(x){return [mid(x),x.n]}):[],"mm");
+  if(pfm&&Array.prototype.some.call($("mm").options,function(o){return o.value===pfm.moto_id}))$("mm").value=pfm.moto_id;
+  var k=$("mm").value,x=p&&p.fila[idxMoto(p.fila,k)],h="";
+  if(!pfm){
+    if(!(document.activeElement&&(document.activeElement.id==="mpin"||document.activeElement.id==="mtel")))$("ms").innerHTML='<label for="mtel">Telefone de acesso</label><input id="mtel" type="tel" inputmode="numeric" autocomplete="username"><label for="mpin">Senha</label><input id="mpin" type="password" autocomplete="current-password"><button class="pri act" data-a="unlock">Entrar</button><p class="sub">O administrador cria o seu acesso no Painel.</p>';
+    if(document.body.classList.contains("motoonly"))document.body.classList.remove("motoonly");
+    $("mr").innerHTML="";lastPend=0;trackMoto(false);aviso(0);ovOff();return
+  }
+  var solo=!!x&&isUnl(p.id,k,x);
+  if(document.body.classList.contains("motoonly")!==solo){document.body.classList.toggle("motoonly",solo);if(solo&&view!=="mototaxista")location.hash="mototaxista"}
+  if(x&&!isUnl(p.id,k,x)){
+    if(document.activeElement&&document.activeElement.id==="mpin")return;
+    $("ms").innerHTML=x.h?'<label for="mpin">Digite seu PIN</label><input id="mpin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button class="pri act" data-a="unlock">Entrar</button>':'<p class="sub">Você ainda não tem PIN. Peça ao administrador para criar o seu no Painel.</p>';
+    $("mr").innerHTML="";lastPend=0;trackMoto(false);aviso(0);ovOff();return
+  }
+  if(x){
+    var pos=0;p.fila.forEach(function(y){if(livre(y)&&idxMoto(p.fila,mid(y))<=idxMoto(p.fila,k))pos++});
+    var s=x.bl?"Conta suspensa pelo administrador":x.o?"Em corrida":x.p?(x.pv?"Em folga até "+new Date(x.pv).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"Em pausa"):vezIdx(p)===idxMoto(p.fila,k)?"VOCÊ ESTÁ NA VEZ":"Posição "+pos+" na fila";
+    h='<div class="vez'+(livre(x)?'':' nada')+'"><small>MEU STATUS</small><b>'+s+'</b><span>'+esc(x.m||"")+(notaTxt(p.id,x)?' · Minha nota: '+notaTxt(p.id,x):'')+'</span></div>'
+      +(x.o||x.bl?'':'<button class="act" data-a="pz">'+(x.p?'Voltar para a fila':'Pausar (sair da fila)')+'</button>')
+      +(x.o||x.p||x.bl?'':'<div class="folga"><button class="act" data-a="pz10">Volto em 10 min</button><button class="act" data-a="pz20">Volto em 20 min</button></div>')
+      +'<div class="minhafoto">'+(x.ft?'<img class="av big" alt="" src="'+esc(x.ft)+'">':'')+'<label for="mft">Minha foto (aparece para o passageiro)</label><input id="mft" type="file" accept="image/*"></div>'+'<button class="sm act" data-a="sair" style="margin-top:6px">Sair</button>'+'<label for="mpix">Minha chave PIX (CPF, telefone, e-mail ou chave aleatória)</label><input id="mpix" value="'+esc(x.pix||"")+'" placeholder="Cole aqui sua chave PIX"><button class="act" data-a="spix" style="margin-top:8px">Salvar chave PIX</button><label for="mwa">Meu WhatsApp (com DDD)</label><input id="mwa" type="tel" inputmode="numeric" value="'+esc(x.tel||"")+'" placeholder="Ex.: 11999998888"><button class="act" data-a="swa" style="margin-top:8px">Salvar WhatsApp</button><div class="sub" style="margin-top:14px">Alarme sonoro de novos pedidos: <b>'+(alarmOn?"ligado":"desligado")+'</b></div><div class="row2"><button class="sm" data-a="alarm">'+(alarmOn?"Desligar alarme":"Ligar alarme")+'</button><button class="sm" data-a="teste">Testar som</button></div>'+(alarmOn&&!(actx&&actx.state==="running")?'<p class="sub" style="margin-top:6px">Toque em qualquer lugar da tela para liberar o som do alarme.</p>':'');
+  }else h='<p class="sub">Escolha seu ponto e seu nome.</p>';
+  var ae=document.activeElement;if(!(ae&&(ae.id==="mpix"||ae.id==="mwa"||ae.id==="mft")))$("ms").innerHTML=h;
+  var mine=corridas.filter(function(c){return p&&c.ponto===p.id&&c.mid===k}).sort(function(a,b){return a.criada-b.criada});
+  var pend=mine.filter(function(c){return c.status==="pendente"}),at=mine.filter(function(c){return c.status==="aceita"});
+  trackMoto(pend.concat(at).some(function(c){return c.lat!=null}));
+  if(!pend.length)ovOff();
+  var gm=ganhos(per)[(p?p.id:"")+"|"+k],r=p&&x?'<div class="card"><div class="top"><h3>Meus ganhos</h3>'+perBtns()+'</div><div class="val">'+brl(gm?gm.v:0)+'</div><div class="sub">'+(gm?gm.n:0)+' corrida(s) '+perTxt()+' · recebido '+brl(gm?gm.pg:0)+' · a receber '+brl(gm?gm.v-gm.pg:0)+'</div><div class="sub">Recebido em PIX '+brl(gm?gm.px:0)+' · em dinheiro '+brl(gm?gm.dn:0)+'</div></div>':"";
+  at.forEach(function(c){
+    var ei=etapaIdx(c),prox=["Estou a caminho","Cheguei ao passageiro","Iniciar corrida"][ei];
+    r+='<div class="card"><h3>Corrida em andamento</h3>'+stepsHtml(c)+info(c)+(c.cupom?'<div class="sub">Cupom '+esc(c.cupom.c)+': '+(c.cupom.t==="pct"?c.cupom.v+"%":"R$ "+c.cupom.v)+' de desconto. Digite o valor cheio, o sistema desconta.</div>':'')+(c.sos?'<div class="sosban">SOS acionado'+(c.sosPor==="pass"?" pelo passageiro":"")+'. Ligue <a href="tel:190">190</a> se necessário.</div>':'')+'<button class="no sosb" data-a="sosm" data-c="'+esc(c.id)+'">'+(sosArm===c.id?"Toque de novo para confirmar o SOS":"SOS · pedir ajuda")+'</button>'+waLink(c.tel,"Olá "+c.nome+", aqui é "+c.motoNome+", seu mototaxista do Mototáxi de Xinguara.")+'<div class="ride">'+(ei<3?'<button class="pri act" style="margin-top:0" data-a="etapa" data-c="'+esc(c.id)+'">'+prox+'</button>':'<label for="vl-'+esc(c.id)+'" style="margin-top:0">Valor da corrida (R$)</label><input id="vl-'+esc(c.id)+'" inputmode="decimal" placeholder="Ex.: 8,00"><div class="row"><button class="ok" data-a="fim" data-c="'+esc(c.id)+'">Concluir corrida</button></div>')+'</div></div>'
+  });
+  pend.forEach(function(c){
+    if(c===pend[0])ovOn(c,pend.length)
+  });
+  var conc=mine.filter(function(c){return c.status==="concluida"&&c.valor>0}).sort(function(a,b){return (b.fim||b.atualizada||b.criada)-(a.fim||a.atualizada||a.criada)}).slice(0,15);
+  if(conc.length){r+='<div class="card"><h3>Últimas corridas</h3><ol>';conc.forEach(function(c){r+='<li><span class="nm">'+esc(c.nome)+'<i>'+esc(fdt(c.fim||c.atualizada||c.criada))+' · '+esc(c.origem)+' → '+esc(c.destino)+(c.nota>0?' · nota '+c.nota+'/5':'')+'</i></span><b>'+brl(c.valor)+'</b>'+(c.pago?'<span class="tag">PAGO · '+(c.recebido==="dinheiro"?"dinheiro":"PIX")+'</span>':'<button class="sm ok" data-a="pago" data-f="pix" data-c="'+esc(c.id)+'">Recebi PIX</button><button class="sm ok" data-a="pago" data-f="dinheiro" data-c="'+esc(c.id)+'">Recebi dinheiro</button>')+'</li>'});r+='</ol></div>'}
+  if(!pend.length&&!at.length)r+='<p class="sub" style="text-align:center">Nenhuma corrida no momento.</p>';
+  if(!(document.activeElement&&document.activeElement.tagName==="INPUT"&&$("mr").contains(document.activeElement)))$("mr").innerHTML=r;
+  if(pend.length>lastPend){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+  lastPend=pend.length;aviso(pend.length);
+}
+function info(c){return '<p style="margin:8px 0 0"><b>'+esc(c.nome)+'</b>'+(c.tel?' · '+esc(c.tel):'')+'</p><p class="sub">De: '+esc(c.origem)+'<br>Para: '+esc(c.destino)+(c.forma?'<br>Pagamento: <b>'+(c.forma==="dinheiro"?"Dinheiro":"PIX")+'</b>':'')+'</p>'+(c.lat!=null&&c.lng!=null?'<p style="margin:6px 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination='+Number(c.lat).toFixed(6)+','+Number(c.lng).toFixed(6)+'" target="_blank" rel="noopener"><b>Abrir rota até o passageiro</b></a></p>'+distTxt(c):'')}
+$("mp").addEventListener("change",function(){ls("mp",$("mp").value);sig.mm="";renderMoto()});
+$("mm").addEventListener("change",function(){ls("mm",$("mm").value);renderMoto()});
+$("vm").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;var a=b.getAttribute("data-a"),pI=$("mp").value,k=$("mm").value;
+  var c=corridas.filter(function(x){return x.id===b.getAttribute("data-c")})[0];
+  if(a==="per"){per=b.getAttribute("data-p");renderMoto();return}
+  if(a==="sosm"&&c){if(sosArm!==c.id){var sid=c.id;sosArm=sid;renderMoto();setTimeout(function(){if(sosArm===sid){sosArm=null;renderMoto()}},5000);return}sosArm=null;sosEnviar(c,"moto");return}
+  if(a==="sair"){window.__auth.signOut();return}
+  if(a==="unlock"){var tl=digits(($("mtel")||{value:""}).value),sn=($("mpin")||{value:""}).value;if(tl.length<10){toast("Digite o telefone de acesso.");return}if(sn.length<6){toast("Digite sua senha.");return}window.__auth.signIn(window.__auth.emailMoto(tl),sn).catch(function(e){toast(e.message)});return}
+  var p1=get(pI);if(!isUnl(pI,k,p1&&p1.fila[idxMoto(p1.fila,k)]))return;
+  if(a==="pz")setMoto(pI,k,function(f,i){f[i].p=!f[i].p;f[i].pv=0});
+  else if(a==="pz10"||a==="pz20"){var mn=a==="pz10"?10:20;setMoto(pI,k,function(f,i){f[i].p=true;f[i].pv=Date.now()+mn*60000}).then(function(){toast("Você volta para a fila em "+mn+" min.")})}
+  else if(a==="pago"&&c)upCorrida(c.id,{pago:true,recebido:b.getAttribute("data-f")||"pix",pagoEm:Date.now()}).catch(err);
+  else if(a==="spix"){var kv=($("mpix").value||"").trim();if(kv.length>77){toast("Chave PIX muito longa.");return}setMoto(pI,k,function(f,i){f[i].pix=kv}).then(function(){toast(kv?"Chave PIX salva.":"Chave PIX removida.")})}
+  else if(a==="etapa"&&c){var ni=etapaIdx(c)+1;if(ni>3)return;upCorrida(c.id,{etapa:ETAPAS[ni][0],etapaAt:Date.now()}).catch(err)}
+  else if(a==="alarm"){alarmOn=!alarmOn;ls("alarm",alarmOn?"on":"off");if(alarmOn)audioOk();aviso(lastPend);renderMoto()}
+  else if(a==="teste"){if(audioOk())toca();else toast("Toque de novo para liberar o som.")}
+  else if(a==="swa"){var wv=digits(($("mwa")||{value:""}).value);if(wv&&(wv.length<10||wv.length>13)){toast("Digite o WhatsApp com DDD.");return}setMoto(pI,k,function(f,i){f[i].tel=wv}).then(function(){toast(wv?"WhatsApp salvo.":"WhatsApp removido.")})}
+  else if(a==="no"&&c)upCorrida(c.id,{status:"recusada"}).catch(err);
+  else if(a==="ok"&&c)upCorrida(c.id,{status:"aceita",aceitaEm:Date.now(),motoTel:motoTelDe(c)}).then(function(){return setMoto(c.ponto,c.mid,function(f,i){var y=f.splice(i,1)[0];y.o=true;f.push(y)})}).catch(err);
+  else if(a==="fim"&&c){var vi=$("vl-"+c.id),vv=parseFloat(String(vi?vi.value:"").replace(",","."));if(!(vv>0&&vv<1000)){toast("Informe o valor da corrida (ex.: 8,00).");return}var pp=get(c.ponto),xx=pp&&pp.fila[idxMoto(pp.fila,c.mid)];upCorrida(c.id,{status:"concluida",fim:Date.now(),valor:descVal(c,vv),bruto:c.cupom?Math.round(vv*100)/100:null,pix:(xx&&xx.pix)||""}).then(function(){return setMoto(c.ponto,c.mid,function(f,i){f[i].o=false})}).catch(err)}
+});
+
+/* ---------- LOGIN ---------- */
+var uid="anon",pass=null,cad=false,admDoc=null,admLoaded=false,isOwner=false;
+function digits(s){return String(s||"").replace(/\D/g,"")}
+function applyPass(){
+  $("pauth").hidden=!!pass;$("pbook").hidden=!pass;
+  if(pass){$("pn").value=pass.nome;$("pt").value=pass.tel;$("pn").readOnly=true;$("pt").readOnly=true;$("pwho").textContent="Olá, "+pass.nome;pid=(window.__auth&&__auth.uid)||pid}
+  renderAll()
+}
+function setCad(v){cad=v;$("anw").hidden=!v;$("pat").textContent=v?"Criar conta de passageiro":"Entrar como passageiro";$("ab").textContent=v?"Cadastrar":"Entrar";$("as").textContent=v?"Já tenho conta — Entrar":"Não tenho conta — Cadastrar"}
+$("as").addEventListener("click",function(){setCad(!cad)});
+function entrou(){}
+$("ab").addEventListener("click",function(){
+  if(!db)return;
+  var A=window.__auth,tel=digits($("al").value),senha=$("ah").value,nome=$("an").value.trim();
+  if(tel.length<10||tel.length>13){toast("Digite o telefone com DDD.");return}
+  if(senha.length<6){toast("A senha precisa ter pelo menos 6 caracteres.");return}
+  if(cad&&!nome){toast("Digite seu nome.");return}
+  var p=cad?A.call("cadastrar",{tel:tel,senha:senha,nome:nome}).then(function(){return A.signIn(A.emailPass(tel),senha)}):A.signIn(A.emailPass(tel),senha);
+  p.then(function(){$("ah").value=""}).catch(function(e){toast(e&&e.message?e.message:"Não consegui entrar.")})
+});
+$("psa").addEventListener("click",function(){window.__auth.signOut()});
+function restaurar(){}
+function sincAuth(){
+  var A=window.__auth,pf=A&&A.perfil;
+  if(pf&&pf.papel==="passageiro"){pass={tel:pf.tel,nome:pf.nome};pid=A.uid}
+  else{if(pass){pass=null;$("pn").readOnly=false;$("pt").readOnly=false;$("pn").value="";$("pt").value=""}pid=uid}
+  applyPass();applyAdmin()
+}
+setCad(false);
+function applyAdmin(){
+  var A=window.__auth,pf=A&&A.perfil,tem=!!admDoc,ok=admLoaded&&!!pf&&pf.papel==="admin";
+  isAdm=ok;
+  $("amsg").textContent=!admLoaded?"":ok?"Modo administrador ativo: cadastre pontos acima e motos dentro de cada ponto.":tem?"Para cadastrar pontos e motos, entre com a senha de administrador.":isOwner?"Crie a senha do administrador.":"O administrador ainda não foi criado.";
+  $("admin").style.display=ok?"flex":"none";
+  $("alogin").style.display=(admLoaded&&!ok&&(tem||isOwner))?"flex":"none";
+  $("bap").textContent=tem?"Entrar como admin":"Criar senha do admin";
+  $("ap").placeholder=tem?"Senha do admin":"Crie uma senha (mín. 6)";
+  $("brand").style.display=ok?"flex":"none";
+  $("bsa").style.display=ok?"":"none";
+  $("bfp").style.display=(isOwner&&tem)?"":"none";
+  renderAll()
+}
+$("bap").addEventListener("click",function(){
+  var s=$("ap").value;if(!db)return;
+  if(s.length<6){toast("A senha precisa ter pelo menos 6 caracteres.");return}
+  var A=window.__auth;
+  var p=admDoc?A.signIn(A.emailAdmin,s):(!isOwner?Promise.reject(new Error("Só o dono pode criar o administrador.")):A.call("primeiro_admin",{chave:A.setupKey,senha:s}).then(function(){return A.signIn(A.emailAdmin,s)}));
+  p.then(function(){$("ap").value=""}).catch(function(e){toast(e.message)})
+});
+$("bsa").addEventListener("click",function(){window.__auth.signOut()});
+$("bfp").addEventListener("click",function(){
+  if(!isOwner||!db)return;var b=$("bfp"),A=window.__auth,s=$("ap").value;
+  if(s.length<6){toast("Digite a NOVA senha (mín. 6) no campo ao lado e toque de novo.");return}
+  if(b.getAttribute("data-s")!=="1"){b.setAttribute("data-s","1");b.textContent="Toque de novo para trocar a senha";return}
+  b.removeAttribute("data-s");b.textContent="Redefinir senha do admin (dono)";
+  A.call("trocar_admin",{chave:A.setupKey,senha:s}).then(function(){$("ap").value="";toast("Senha do administrador redefinida.")}).catch(function(e){toast(e.message)})
+});
+
+/* ---------- GANHOS E PIX ---------- */
+function brl(v){return "R$ "+Number(v).toFixed(2).replace(".",",")}
+function hoje0(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+var per="hoje";
+function ini(p){var d=new Date();d.setHours(0,0,0,0);if(p==="7d")return d.getTime()-6*864e5;if(p==="mes"){d.setDate(1);return d.getTime()}return d.getTime()}
+function ganhos(p){var m={},t=ini(p||"hoje");corridas.forEach(function(c){var w=c.fim||c.atualizada||c.criada;if(c.status==="concluida"&&c.valor>0&&w>=t){var k=c.ponto+"|"+c.mid;m[k]=m[k]||{v:0,n:0,pg:0,px:0,dn:0,nome:c.motoNome,ponto:c.pontoNome,pi:c.ponto,k:c.mid};m[k].v+=c.valor;m[k].n++;if(c.pago){m[k].pg+=c.valor;if(c.recebido==="dinheiro")m[k].dn+=c.valor;else m[k].px+=c.valor}}});return m}
+function perBtns(){var o=[["hoje","Hoje"],["7d","7 dias"],["mes","Mês"]];return '<div class="seg">'+o.map(function(x){return '<button class="sm'+(per===x[0]?' on':'')+'" data-a="per" data-p="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
+function perTxt(){return per==="hoje"?"hoje":per==="7d"?"nos últimos 7 dias":"neste mês"}
+function fdt(t){var d=new Date(t);return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+function gTxt(pi,x){var g=ganhos()[pi+"|"+mid(x)];return " · hoje "+(g?brl(g.v)+" ("+g.n+")":"R$ 0,00")}
+/* ---------- EXTRAS: SOS painel, relatorio, historico ---------- */
+function sosAlertas(){var l=corridas.filter(function(c){return c.sos&&!c.sosOk&&Date.now()-(c.sosAt||0)<864e5});if(!l.length)return "";return '<section class="card sosp"><div class="top"><h2>SOS acionado</h2></div>'+l.map(function(c){return '<div class="sosban">'+(c.sosPor==="moto"?"Mototaxista ":"Passageiro ")+'· '+esc(c.motoNome)+' ('+esc(c.moto||"")+') com '+esc(c.nome)+' · '+esc(c.pontoNome||"")+' · '+esc(fdt(c.sosAt))+(c.lat!=null&&c.lng!=null?' · <a href="https://www.google.com/maps?q='+Number(c.lat).toFixed(6)+','+Number(c.lng).toFixed(6)+'" target="_blank" rel="noopener">ver local</a>':'')+(c.tel?' · <a href="tel:'+esc(digits(c.tel))+'">ligar para o passageiro</a>':'')+'<br><button class="sm" data-a="sosok" data-c="'+esc(c.id)+'">Marcar como resolvido</button></div>'}).join("")+'</section>'}
+function mesesOpc(){var o=[],d=new Date();d.setDate(1);for(var i=0;i<6;i++){o.push(d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2));d.setMonth(d.getMonth()-1)}return o}
+function relCard(){var o=mesesOpc();if(!rmes||o.indexOf(rmes)<0)rmes=o[0];return '<section class="card resumo"><div class="top"><h2>Relatório mensal</h2></div><div class="row"><select id="rmes" aria-label="Mês">'+o.map(function(m){return '<option value="'+m+'"'+(m===rmes?' selected':'')+'>'+m.slice(5)+'/'+m.slice(0,4)+'</option>'}).join("")+'</select><button class="pri" data-a="csv">Baixar (Excel/CSV)</button></div></section>'}
+document.addEventListener("change",function(e){var t=e.target;if(!t)return;if(t.id==="rmes")rmes=t.value;if(t.id==="cm")cmV=t.value});
+function baixaRel(){
+  var L=corridas.filter(function(c){if(c.status!=="concluida"||!c.fim)return false;var d=new Date(c.fim);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)===rmes}).sort(function(a,b){return a.fim-b.fim});
+  if(!L.length){toast("Nenhuma corrida concluída neste mês.");return}
+  var q=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'},nm=function(v){return v==null?"":String(v).replace(".",",")};
+  var rows=[["Data","Ponto","Mototaxista","Passageiro","Origem","Destino","Pagamento","Valor cheio","Cupom","Valor final","Nota"]],tot={};
+  L.forEach(function(c){rows.push([fdt(c.fim),c.pontoNome,c.motoNome,c.nome,c.origem,c.destino,c.forma==="dinheiro"?"Dinheiro":"PIX",nm(c.bruto!=null?c.bruto:c.valor),c.cupom?c.cupom.c:"",nm(c.valor),c.nota||""]);var k=c.pontoNome+" / "+c.motoNome;tot[k]=tot[k]||{n:0,v:0};tot[k].n++;tot[k].v+=c.valor||0});
+  rows.push([]);rows.push(["Resumo por mototaxista","Corridas","Total"]);
+  var gt=0;Object.keys(tot).forEach(function(k){gt+=tot[k].v;rows.push([k,tot[k].n,nm(Math.round(tot[k].v*100)/100)])});rows.push(["TOTAL",L.length,nm(Math.round(gt*100)/100)]);
+  var txt="\ufeff"+rows.map(function(r){return r.map(q).join(";")}).join("\r\n");
+  var dl=(window.claude&&claude.use)?claude.use("downloads"):Promise.resolve(null);
+  Promise.resolve(dl).then(function(d){
+    if(!d){toast("Download indisponível neste aparelho.");return}
+    return d.save({filename:"relatorio-"+rmes+".csv",data:txt}).then(function(){toast("Relatório de "+rmes.slice(5)+"/"+rmes.slice(0,4)+" baixado.")})
+  }).catch(function(e){if(e&&e.code==="declined")return;toast("Não consegui salvar o arquivo.")})
+}
+function recCanc(pi,k){var r=0,x=0;corridas.forEach(function(c){if(c.ponto===pi&&c.mid===k){if(c.status==="recusada")r++;if(c.status==="cancelada")x++}});return (r?' · '+r+' recusa(s)':'')+(x?' · '+x+' cancel.':'')}
+function renderHist(){var el=$("ph");if(!el)return;var l=corridas.filter(function(c){return c.pid===pid&&c.status==="concluida"}).sort(function(a,b){return b.criada-a.criada}).slice(0,5);el.innerHTML=l.length?'<div class="card"><h3>Minhas últimas corridas</h3>'+l.map(function(c){return '<div class="tr" style="grid-template-columns:1fr auto"><span><b>'+esc(c.destino)+'</b><i>'+esc(fdt(c.fim||c.criada))+' · '+esc(c.motoNome)+(c.valor!=null?' · '+brl(c.valor):'')+'</i></span><button class="sm" data-a="rep" data-c="'+esc(c.id)+'">Repetir</button></div>'}).join("")+'</div>':""}
+
+function resumo(){
+  var g=ganhos(per),arr=Object.keys(g).map(function(k){return g[k]}).sort(function(a,b){return b.v-a.v}),tot=0,n=0,pg=0;
+  var px=0,dn=0;arr.forEach(function(a){tot+=a.v;n+=a.n;pg+=a.pg;px+=a.px;dn+=a.dn});
+  var h='<section class="card resumo"><div class="top"><h2>Ranking de ganhos</h2></div><div class="val">'+brl(tot)+'</div><div class="sub">'+n+' corrida(s) '+perTxt()+' · recebido '+brl(pg)+' · a receber '+brl(tot-pg)+'</div><div class="sub">Recebido em PIX '+brl(px)+' · em dinheiro '+brl(dn)+'</div>';
+  if(arr.length){h+='<ol>';var mx=arr[0].v||1;arr.forEach(function(a,i){var nt=notaDe(a.pi,a.k);h+='<li><span class="n">'+(i+1)+'</span><span class="nm">'+esc(a.nome)+'<i>'+esc(a.ponto)+' · '+a.n+' corrida(s)'+recCanc(a.pi,a.k)+(nt.n?' · ★ '+nt.m.toFixed(1).replace(".",","):'')+'</i><span class="bar3"><i style="width:'+Math.round(a.v/mx*100)+'%"></i></span></span><b>'+brl(a.v)+'</b></li>'});h+='</ol>'}
+  else h+='<p class="sub" style="margin:8px 0 0">Nenhuma corrida concluída neste período.</p>';
+  return h+'</section>'
+}
+function tlv(i,v){var l=String(v.length);if(l.length<2)l="0"+l;return i+l+v}
+function crc16(s){var c=65535;for(var i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(var j=0;j<8;j++)c=(c&32768)?((c<<1)^4129)&65535:(c<<1)&65535}return("000"+c.toString(16).toUpperCase()).slice(-4)}
+function semAc(s,n){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ]/g,"").toUpperCase().slice(0,n)||"MOTOTAXI"}
+function pixPayload(chave,valor,nome,cidade){
+  var p=tlv("00","01")+tlv("26",tlv("00","br.gov.bcb.pix")+tlv("01",chave))+tlv("52","0000")+tlv("53","986")+(valor>0?tlv("54",Number(valor).toFixed(2)):"")+tlv("58","BR")+tlv("59",semAc(nome,25))+tlv("60",semAc(cidade,15))+tlv("62",tlv("05","***"))+"6304";
+  return p+crc16(p)
+}
+function pagto(c){
+  if(c.status!=="concluida"||!(c.valor>0))return "";
+  var h='<div class="pay"><div class="sub">Valor da corrida</div><div class="val">'+brl(c.valor)+'</div>';
+  if(c.pago)return h+'<div class="sub" style="margin-top:8px"><span class="tag">PAGO</span> Pagamento confirmado pelo mototaxista'+(c.recebido?' ('+(c.recebido==="dinheiro"?"dinheiro":"PIX")+')':'')+'. Obrigado!</div></div>';
+  if(c.forma==="dinheiro")return h+'<div class="sub" style="margin-top:8px">Pagamento em dinheiro: pague este valor diretamente ao mototaxista.</div></div>';
+  if(c.pix){
+    var code=pixPayload(c.pix,c.valor,c.motoNome,"BRASIL");
+    h+='<div class="sub" style="margin-top:8px">Pague por PIX para '+esc(c.motoNome)+'</div><div class="code">'+esc(code)+'</div>'
+     +'<div class="row"><button data-a="cpix" data-t="'+esc(code)+'">Copiar PIX copia e cola</button><button data-a="ckey" data-t="'+esc(c.pix)+'">Copiar chave</button></div>'
+     +'<div class="sub" style="margin-top:6px">Chave: '+esc(c.pix)+'</div>';
+  }else h+='<div class="sub" style="margin-top:8px">Este mototaxista ainda não cadastrou PIX. Combine o pagamento com ele.</div>';
+  return h+'</div>'
+}
+function copiar(t){
+  function fb(){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);toast(ok?"Copiado!":"Não consegui copiar. Toque e segure sobre o código para copiar.")}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast("Copiado!")}).catch(fb);else fb()
+}
+
+/* ---------- ALARME, WHATSAPP, ETAPAS E AVALIACAO ---------- */
+var actx=null,alarmT=null,alarmOn=ls("alarm")!=="off",rating=0,ratingFor="",rcTxt="",lastRide={id:"",status:"",etapa:""};
+function audioOk(){
+  try{
+    if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;actx=new AC()}
+    if(actx.state!=="running"){var pr=actx.resume();if(pr&&pr.catch)pr.catch(function(){})}
+    return actx.state==="running"
+  }catch(e){return false}
+}
+function beep(f,t0,d,ty){
+  var o=actx.createOscillator(),g=actx.createGain();
+  o.type=ty||"square";o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.3,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+  o.connect(g);g.connect(actx.destination);o.start(t0);o.stop(t0+d+0.03)
+}
+function toca(){
+  if(!actx||actx.state!=="running")return;
+  var t=actx.currentTime+0.02;
+  beep(880,t,0.18);beep(1175,t+0.24,0.18);beep(880,t+0.48,0.18);beep(1175,t+0.72,0.18)
+}
+function ding(){if(!audioOk())return;var t=actx.currentTime+0.02;beep(784,t,0.14,"sine");beep(1047,t+0.18,0.22,"sine")}
+function aviso(n){
+  document.title=n?"("+n+") Nova corrida! · "+nomeApp():nomeApp();
+  if(n&&alarmOn){if(alarmT===null){audioOk();toca();alarmT=setInterval(function(){audioOk();toca()},2500)}}
+  else if(alarmT!==null){clearInterval(alarmT);alarmT=null}
+}
+document.addEventListener("click",function(){
+  if(alarmOn&&!(actx&&actx.state==="running")){audioOk();setTimeout(function(){if(view==="mototaxista")renderMoto()},400)}
+},true);
+function waNum(t){var d=digits(t);if(d.length<10)return "";if(d.length<=11)d="55"+d;return d}
+function waLink(t,msg){var n=waNum(t);return n?'<a class="wa" href="https://wa.me/'+n+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Conversar no WhatsApp</a>':""}
+function motoTelDe(c){var p=get(c.ponto),x=p&&p.fila[idxMoto(p.fila,c.mid)];return (x&&x.tel)||c.motoTel||""}
+var ETAPAS=[["aceita","Aceita"],["caminho","A caminho"],["chegou","Chegou"],["corrida","Em corrida"],["concluida","Concluída"]];
+function etapaIdx(c){if(c.status==="concluida")return 4;var i=0;ETAPAS.forEach(function(e,j){if(c.etapa===e[0])i=j});return i}
+function stepsHtml(c){var n=etapaIdx(c);return '<div class="steps">'+ETAPAS.map(function(e,j){return '<span class="'+(j<=n?'on':'')+'">'+e[1]+'</span>'}).join("")+'</div>'}
+function notaDe(pi,k){var z=notasCfg[pi+"|"+k];if(z&&z.n)return {m:Number(z.m),n:z.n};var s=0,n=0;corridas.forEach(function(c){if(c.ponto===pi&&c.mid===k&&c.nota>0){s+=c.nota;n++}});return {m:n?s/n:0,n:n}}
+function notaTxt(pi,x){var r=notaDe(pi,mid(x));return r.n?"★ "+r.m.toFixed(1).replace(".",",")+" ("+r.n+")":""}
+function rateHtml(c){
+  if(c.status!=="concluida")return "";
+  if(c.nota>0)return '<div class="rate"><div class="sub">Sua avaliação</div><div class="val" style="font-size:22px"><span style="color:#f59e0b">'+"★".repeat(c.nota)+'</span><span style="color:var(--bd)">'+"★".repeat(5-c.nota)+'</span></div>'+(c.comentario?'<div class="sub">'+esc(c.comentario)+'</div>':'')+'</div>';
+  if(ratingFor!==c.id){ratingFor=c.id;rating=0;rcTxt=""}
+  var h='<div class="rate"><div class="sub">Como foi a corrida com '+esc(c.motoNome)+'?</div><div class="stars">';
+  for(var i=1;i<=5;i++)h+='<button type="button" data-a="star" data-n="'+i+'" class="'+(rating>=i?'on':'')+'" aria-label="'+i+' de 5">★</button>';
+  return h+'</div><input id="rc" maxlength="140" placeholder="Comentário (opcional)" value="'+esc(rcTxt)+'" style="margin-top:8px"><button class="pri act" data-a="rate" data-c="'+esc(c.id)+'"'+(rating?'':' disabled')+'>Enviar avaliação</button></div>'
+}
+$("vp").addEventListener("input",function(e){if(e.target&&e.target.id==="rc")rcTxt=e.target.value});
+function notif(c){
+  var id=c?c.id:"",st=c?c.status:"",et=c?(c.etapa||""):"";
+  if(c&&id===lastRide.id&&(st!==lastRide.status||et!==lastRide.etapa)){
+    var m="";
+    if(st==="aceita"&&et)m=c.motoNome+({caminho:" está a caminho!",chegou:" chegou! Encontre o mototaxista.",corrida:": corrida iniciada."}[et]||"");
+    else if(st==="aceita")m=c.motoNome+" aceitou sua corrida!";
+    else if(st==="recusada")m=c.expirada?c.motoNome+" não respondeu a tempo. Escolha outra moto.":c.motoNome+" recusou. Escolha outra moto.";
+    else if(st==="concluida")m="Corrida concluída. Avalie o mototaxista!";
+    if(m){toast(m);ding();try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}
+  }
+  lastRide={id:id,status:st,etapa:et}
+}
+
+/* ---------- MARCA, PASSOS E PEDIDO EM TELA CHEIA ---------- */
+var notasCfg={},cupons={},sosArm=null,cmV="",rmes="",brand={},pendLogo=null,pstep=1,ovT=null,ovC=null,expiring={},LOGO_SVG=$("lg").innerHTML,TEMPO=60;
+function nomeApp(){return (brand&&brand.nome)||"Mototáxi de Xinguara"}
+function lum(h){var n=parseInt(h.slice(1),16);return (0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255}
+function aplicaMarca(){
+  var b=brand||{},r=document.documentElement.style,cor=/^#[0-9a-f]{6}$/i.test(b.cor||"")?b.cor:"";
+  if(cor){r.setProperty("--brand",cor);r.setProperty("--brandtx",lum(cor)>0.6?"#1a1300":"#ffffff")}
+  else{r.removeProperty("--brand");r.removeProperty("--brandtx")}
+  $("bt").textContent=nomeApp();
+  $("lg").innerHTML=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(b.logo||"")?'<img alt="" src="'+b.logo+'" style="width:100%;height:100%;object-fit:cover;border-radius:13px">':LOGO_SVG;
+  if(alarmT===null)document.title=nomeApp();
+  var ae=document.activeElement;
+  if(!(ae&&(ae.id==="bn"||ae.id==="bc"))){$("bn").value=b.nome||"";$("bc").value=cor||"#1d4ed8"}
+}
+document.addEventListener("change",function(e){
+  var t=e.target;if(!t||t.id!=="mft")return;
+  var f=t.files&&t.files[0];if(!f)return;
+  var p=get($("mp").value),k=$("mm").value;if(!p||!k)return;
+  var im=new Image(),u=URL.createObjectURL(f);
+  im.onload=function(){var c=document.createElement("canvas");c.width=c.height=96;var x=c.getContext("2d"),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);var d=c.toDataURL("image/jpeg",.8);URL.revokeObjectURL(u);setMoto(p.id,k,function(fl,i){fl[i].ft=d}).then(function(){toast("Foto salva.")})};
+  im.onerror=function(){toast("Não consegui ler a imagem.")};im.src=u
+});
+setInterval(function(){try{var p=get($("mp").value),k=$("mm").value,x=p&&p.fila[idxMoto(p.fila,k)];if(x&&x.p&&x.pv&&Date.now()>x.pv){setMoto(p.id,k,function(f,i){f[i].p=false;f[i].pv=0}).then(function(){toast("Sua folga acabou: você voltou para a fila.")})}}catch(e){}},15000);
+function cupList(){var l=cupons.l||[];$("cl").textContent=l.length?"Cupons ativos: "+l.map(function(z){return z.c+" ("+(z.t==="pct"?z.v+"%":"R$ "+z.v)+")"}).join(", ")+". Para remover, digite o código e deixe o desconto vazio.":"Nenhum cupom ativo."}
+$("rpb").addEventListener("click",function(){var t=digits($("rpt").value),sn=$("rps").value;if(t.length<10){toast("Digite o telefone do passageiro.");return}if(sn.length<6){toast("A senha precisa ter pelo menos 6 caracteres.");return}window.__auth.call("passageiro_senha",{tel:t,senha:sn}).then(function(){$("rpt").value="";$("rps").value="";toast("Senha do passageiro redefinida.")}).catch(function(e){toast(e.message)})});
+$("csv").addEventListener("click",function(){
+  var c=($("cc").value||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,""),t=$("ct").value,raw=String($("cv").value||"").trim(),v=parseFloat(raw.replace(",","."));
+  if(!c){toast("Digite o código do cupom.");return}
+  var l=(cupons.l||[]).filter(function(z){return z.c!==c});
+  if(raw===""){toast("Cupom "+c+" removido.")}
+  else{if(!(v>0)||(t==="pct"&&v>100)||v>500){toast("Desconto inválido.");return}l.push({c:c,t:t,v:v});toast("Cupom "+c+" salvo.")}
+  db.collection("config").doc("cupons").set({l:l}).catch(err)
+});
+$("bl").addEventListener("change",function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  var im=new Image(),u=URL.createObjectURL(f);
+  im.onload=function(){var c=document.createElement("canvas");c.width=c.height=96;var x=c.getContext("2d"),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);pendLogo=c.toDataURL("image/png");URL.revokeObjectURL(u);toast("Logo carregada. Toque em Salvar marca.")};
+  im.onerror=function(){toast("Não consegui ler a imagem.")};im.src=u
+});
+$("bsv").addEventListener("click",function(){
+  if(!db||!isAdm)return;
+  var o={nome:($("bn").value||"").trim().slice(0,40),cor:$("bc").value,logo:pendLogo!==null?pendLogo:((brand&&brand.logo)||"")};
+  db.collection("config").doc("brand").set(o).then(function(){pendLogo=null;toast("Marca salva.")}).catch(err)
+});
+function wizSync(c,p){
+  var showW=!c||c.status==="recusada"||c.status==="cancelada"||c.status==="concluida";
+  $("wz").hidden=!showW;
+  ["1","2","3"].forEach(function(n){$("s"+n).hidden=!showW||pstep!==+n});
+  Array.prototype.forEach.call($("wz").children,function(sp,i){sp.classList.toggle("on",i+1<=pstep)});
+  if(showW&&pstep===3){
+    var m=p&&sel.mid&&p.fila[idxMoto(p.fila,sel.mid)],o=$("po").value.trim();
+    $("psum").innerHTML='<div class="sub">Resumo</div><p style="margin:4px 0"><b>'+esc(m?m.n:"—")+'</b>'+(m&&m.m?' · '+esc(m.m):'')+'</p><p class="sub" style="margin:0">De: '+esc(o||(loc?"Localização compartilhada":"—"))+'<br>Para: '+esc($("pd").value.trim()||"—")+'</p>'
+  }
+}
+function ovOff(){var o=$("ov");o.hidden=true;o.innerHTML="";ovC=null;if(ovT!==null){clearInterval(ovT);ovT=null}}
+function tickOv(){
+  if(!ovC)return;
+  var left=Math.max(0,TEMPO-Math.floor((Date.now()-ovC.criada)/1000));
+  var e=$("cd");if(e)e.textContent=left;
+  var b=$("cdb");if(b)b.style.width=(left/TEMPO*100)+"%";
+  if(left<=0&&!expiring[ovC.id]){expiring[ovC.id]=true;upCorrida(ovC.id,{status:"recusada",expirada:true}).catch(function(){})}
+}
+function ovOn(c,n){
+  var o=$("ov");
+  o.innerHTML='<div class="in"><div class="sub" style="text-align:center">Nova corrida · responda em</div><div class="cd" id="cd">'+TEMPO+'</div><div class="bar2"><i id="cdb" style="width:100%"></i></div><div class="card">'+info(c)+'</div><div class="big"><button class="ok" data-a="ok" data-c="'+esc(c.id)+'">Aceitar</button><button class="no" data-a="no" data-c="'+esc(c.id)+'">Recusar</button></div>'+(n>1?'<p class="sub" style="text-align:center;margin-top:10px">+ '+(n-1)+' pedido(s) esperando</p>':'')+'</div>';
+  o.hidden=false;ovC=c;tickOv();
+  if(ovT===null)ovT=setInterval(tickOv,1000)
+}
+aplicaMarca();
+
+/* ---------- PAINEL PROFISSIONAL ---------- */
+var openDet={};
+$("g").addEventListener("toggle",function(e){var d=e.target;if(d&&d.classList&&d.classList.contains("adm")){var c=d.closest(".card");if(c)openDet[c.getAttribute("data-id")]=d.open}},true);
+function chips(fila){
+  var l=0,o=0,z=0;fila.forEach(function(x){if(x.o)o++;else if(x.p)z++;else l++});
+  return '<span class="chip ok">'+l+' livre(s)</span>'+(o?'<span class="chip">'+o+' em corrida</span>':'')+(z?'<span class="chip">'+z+' em pausa</span>':'')
+}
+function kpis(){
+  var g=ganhos(per),tot=0,n=0;Object.keys(g).forEach(function(k){tot+=g[k].v;n+=g[k].n});
+  var liv=0,cor=0,pau=0,all=0;pontos.forEach(function(p){p.fila.forEach(function(x){all++;if(x.o)cor++;else if(x.p)pau++;else liv++})});
+  var ns=0,nn=0,t0=ini(per);corridas.forEach(function(c){if(c.nota>0&&(c.fim||c.atualizada||c.criada)>=t0){ns+=c.nota;nn++}});
+  function t(l,v,s){return '<div class="kpi"><div class="kl">'+l+'</div><div class="kv">'+v+'</div><div class="ks">'+s+'</div></div>'}
+  return '<div class="kpis">'+t("Faturamento",brl(tot),perTxt())+t("Corridas",n,"ticket médio "+brl(n?tot/n:0))+t("Motos livres",liv,"de "+all+" · "+cor+" em corrida · "+pau+" em pausa")+t("Avaliação",nn?"★ "+(ns/nn).toFixed(1).replace(".",","):"—",nn+" avaliação(ões)")+'</div>'
+}
+function recentes(){
+  var arr=corridas.slice().sort(function(a,b){return (b.atualizada||b.criada)-(a.atualizada||a.criada)}).slice(0,10);
+  var st={pendente:"Aguardando",aceita:"Em andamento",concluida:"Concluída",recusada:"Recusada",cancelada:"Cancelada"};
+  var h='<section class="card resumo"><div class="top"><h2>Últimas corridas</h2><span class="sub">'+arr.length+' mais recentes</span></div>';
+  if(!arr.length)return h+'<p class="sub" style="margin:8px 0 0">Nenhuma corrida ainda.</p></section>';
+  h+='<div class="tbl">';
+  arr.forEach(function(c){h+='<div class="tr"><span class="td-h">'+esc(fdt(c.atualizada||c.criada))+'</span><span><b>'+esc(c.motoNome)+'</b> · '+esc(c.pontoNome||"")+'<i>'+esc(c.nome||"")+' · '+esc(c.origem)+' → '+esc(c.destino)+'</i></span><span class="td-v">'+(c.valor>0?brl(c.valor):"—")+'<i class="st s-'+esc(c.status)+'">'+esc((st[c.status]||c.status)+(c.status==="cancelada"&&c.motivo?" - "+c.motivo:""))+'</i></span></div>'});
+  return h+'</div></section>'
+}
+
+/* ---------- GERAL ---------- */
+function renderAll(){
+  $("st").textContent=carregou?(pontos.length+' ponto(s) · atualiza ao vivo'):'Carregando…';
+  track();if(view!=="mototaxista"){aviso(0);ovOff()}if(view==="painel")renderPainel();else if(view==="passageiro")renderPass();else renderMoto()
+}
+function setView(v){
+  if(["painel","passageiro","mototaxista"].indexOf(v)<0)v="painel";
+  if(document.body.classList.contains("motoonly")){v="mototaxista";if(location.hash!=="#mototaxista")location.hash="mototaxista"}
+  view=v;
+  $("g").hidden=v!=="painel";$("bar").hidden=v!=="painel";$("vp").hidden=v!=="passageiro";$("vm").hidden=v!=="mototaxista";
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===v)});
+  renderAll()
+}
+Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(b){b.addEventListener("click",function(){location.hash=b.getAttribute("data-v")})});
+window.addEventListener("hashchange",function(){setView(location.hash.slice(1))});
+$("pn").value=ls("pn");$("pt").value=ls("pt");
+function ouvir(){
+  var t=setTimeout(function(){if(!carregou){carregou=true;$("st").textContent="Não foi possível carregar os dados.";renderAll()}},10000);
+  db.collection("pontos").onSnapshot(function(s){
+    clearTimeout(t);carregou=true;
+    pontos=s.docs.map(function(d){var o=d.data()||{};return {id:d.id,nome:o.nome||d.id,ordem:o.ordem||0,fila:Array.isArray(o.fila)?o.fila:[]}})
+      .sort(function(a,b){return a.ordem-b.ordem||a.nome.localeCompare(b.nome)});
+    renderAll()
+  },function(){clearTimeout(t);carregou=true;$("st").textContent="Erro ao carregar. Entre na sua conta e recarregue.";renderAll()});
+  db.collection("config").doc("admin").onSnapshot(function(s){admLoaded=true;admDoc=s.exists?s.data():null;applyAdmin()},function(){admLoaded=true;applyAdmin()});
+  db.collection("config").doc("notas").onSnapshot(function(s){notasCfg=s.exists?s.data():{};renderAll()},function(){});
+  db.collection("config").doc("cupons").onSnapshot(function(s){cupons=s.exists?s.data():{};cupList()},function(){});
+  db.collection("config").doc("brand").onSnapshot(function(s){brand=s.exists?s.data():{};aplicaMarca()},function(){});
+  db.collection("corridas").orderBy("criada","desc").limit(500).onSnapshot(function(s){
+    corridas=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});renderAll()
+  },function(){})
+}
+setView(location.hash.slice(1));
+if(window.claude&&claude.use){
+  Promise.all([claude.use("db"),claude.use("user")]).then(function(r){
+    db=r[0];var u=r[1];
+    if(!db){carregou=true;$("st").textContent="Entre na sua conta para ver e usar o sistema.";renderAll();return}
+    return Promise.all([u?u.canEdit():false,u?u.id():null]).then(function(v){
+      isOwner=!!v[0];pid=uid=v[1]||"anon";
+      ouvir();restaurar();window.__auth.onChange(sincAuth);sincAuth()
+    })
+  }).catch(function(){carregou=true;renderAll()})
+}else{carregou=true;$("st").textContent="Abra esta página pelo link publicado.";renderAll()}
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
